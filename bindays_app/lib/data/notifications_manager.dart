@@ -282,7 +282,7 @@ class NotificationsManager {
     // Sort by date ascending so earliest notifications are scheduled first
     candidates.sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
-    // A heads-up for each location with bin days on a holiday, because
+    // A heads-up for each location with bin days on a bank holiday, because
     // councils often move those without updating their online calendar.
     final headsUpTime = activeNotifications.first.time;
     final headsUps = <({DateTime dateTime, String body, String payload})>[];
@@ -320,7 +320,7 @@ class NotificationsManager {
 
       await flutterLocalNotificationsPlugin.zonedSchedule(
         _generateNotificationId(),
-        'Check Your Christmas Bin Days',
+        'Check Your Bank Holiday Bin Days',
         headsUp.body,
         tz.TZDateTime.from(headsUp.dateTime, tz.local),
         notificationDetails,

@@ -1,8 +1,8 @@
 // External Imports
 import 'package:flutter/material.dart';
 
-/// A small badge naming the holiday a bin day falls on, so the user knows to
-/// check the council's own arrangements for it.
+/// A small badge naming the bank holiday a bin day falls on, so the user
+/// knows to check the council's own arrangements for it.
 class HolidayBadge extends StatelessWidget {
   final String holiday;
 

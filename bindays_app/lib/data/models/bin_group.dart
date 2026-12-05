@@ -10,7 +10,7 @@ class BinGroup {
   /// The next date the bin is collected on.
   final DateTime nextDate;
 
-  /// The holiday the next date falls on, or null if none.
+  /// The bank holiday the next date falls on, or null if none.
   final String? holiday;
 
   const BinGroup({required this.bin, required this.nextDate, this.holiday});

@@ -43,7 +43,7 @@ class HolidayWarningBanner extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  "Check Your Christmas Bin Days",
+                  "Check Your Bank Holiday Bin Days",
                   style: TextStyle(
                     fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
                     fontWeight: FontWeight.bold,

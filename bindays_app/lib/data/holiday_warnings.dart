@@ -1,25 +1,26 @@
 // External Imports
 import 'package:bindays_client/models/bin_day.dart';
 
-/// Builds the warnings for bin days that fall on a holiday (e.g. Christmas
-/// Day). The API marks these because councils rarely collect on them and
-/// often move collections without updating their online calendar.
+/// Builds the warnings for bin days that fall on a bank holiday (e.g.
+/// Christmas Day). The API marks these from the GOV.UK bank holidays list,
+/// because councils often move bank holiday collections without updating
+/// their online calendar.
 class HolidayWarnings {
-  /// How long before a holiday bin day the heads-up notification is shown.
-  /// A week, because some councils bring collections forward.
+  /// How long before a bank holiday bin day the heads-up notification is
+  /// shown. A week, because some councils bring collections forward.
   static const headsUpBefore = Duration(days: 7);
 
-  /// How far ahead a holiday bin day can be for the bin days screen to show
-  /// the warning banner.
-  static const bannerWindow = Duration(days: 31);
+  /// How far ahead a bank holiday bin day can be for the bin days screen to
+  /// show the warning banner.
+  static const bannerWindow = Duration(days: 14);
 
-  /// The longest gap between holiday bin days that one heads-up covers
-  /// (Christmas Day to 2nd January).
-  static const _festivePeriod = Duration(days: 8);
+  /// The longest gap between bank holiday bin days that one heads-up covers,
+  /// so Christmas and New Year (substitute days included) share one.
+  static const _holidayPeriod = Duration(days: 14);
 
   static const _explanation =
-      "councils often move Christmas and New Year collections without "
-      "updating their online calendar";
+      "councils often move bank holiday collections without updating their "
+      "online calendar";
 
   /// Gets the distinct holidays of [binDays], in date order.
   static List<String> holidaysOf(Iterable<BinDay> binDays) {
@@ -85,9 +86,9 @@ class HolidayWarnings {
   }
 
   /// Gets the next heads-up for [binDays]: [headsUpBefore] the earliest
-  /// holiday bin day whose heads-up, at [hour]:[minute], is still after
-  /// [now]. It covers the holidays from that bin day to the end of its
-  /// festive period, so Christmas and New Year share one heads-up.
+  /// bank holiday bin day whose heads-up, at [hour]:[minute], is still after
+  /// [now]. It covers the bank holidays from that bin day to the end of
+  /// [_holidayPeriod], so Christmas and New Year share one heads-up.
   static ({DateTime dateTime, List<String> holidays})? nextHeadsUp(
     List<BinDay> binDays,
     DateTime now,
@@ -112,12 +113,12 @@ class HolidayWarnings {
         continue;
       }
 
-      final festivePeriodEnd = first.date.add(_festivePeriod);
+      final holidayPeriodEnd = first.date.add(_holidayPeriod);
       final holidays = holidaysOf(
         holidayBinDays.where(
           (binDay) =>
               !binDay.date.isBefore(first.date) &&
-              !binDay.date.isAfter(festivePeriodEnd),
+              !binDay.date.isAfter(holidayPeriodEnd),
         ),
       );
 

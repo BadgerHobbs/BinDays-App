@@ -68,7 +68,7 @@ void main() {
       expect(headsUp.holidays, ["New Year's Day"]);
     });
 
-    test('does not cover holiday bin days outside the festive period', () {
+    test('does not cover bank holiday bin days outside the holiday period', () {
       final headsUp = HolidayWarnings.nextHeadsUp(
         [
           _binDay(2026, 12, 25, 'Christmas Day'),
@@ -101,8 +101,8 @@ void main() {
   });
 
   group('bannerHolidays', () {
-    test('includes holiday bin days within the banner window', () {
-      expect(HolidayWarnings.bannerHolidays(binDays, DateTime(2026, 12, 5)), [
+    test('includes bank holiday bin days within the banner window', () {
+      expect(HolidayWarnings.bannerHolidays(binDays, DateTime(2026, 12, 20)), [
         'Christmas Day',
         "New Year's Day",
       ]);
@@ -112,9 +112,12 @@ void main() {
       );
     });
 
-    test('leaves out holiday bin days too far ahead', () {
+    test('leaves out bank holiday bin days too far ahead', () {
+      expect(HolidayWarnings.bannerHolidays(binDays, DateTime(2026, 12, 15)), [
+        'Christmas Day',
+      ]);
       expect(
-        HolidayWarnings.bannerHolidays(binDays, DateTime(2026, 11, 1)),
+        HolidayWarnings.bannerHolidays(binDays, DateTime(2026, 12, 1)),
         isEmpty,
       );
     });
@@ -125,8 +128,8 @@ void main() {
       expect(
         HolidayWarnings.reminderLine('North Tyneside Council', 'Christmas Day'),
         'North Tyneside Council lists this on Christmas Day, but councils '
-        'often move Christmas and New Year collections without updating their '
-        "online calendar. Check the council's website.",
+        'often move bank holiday collections without updating their online '
+        "calendar. Check the council's website.",
       );
       expect(
         HolidayWarnings.headsUpText('North Tyneside Council', 'Home', [
@@ -134,9 +137,9 @@ void main() {
           "New Year's Day",
         ]),
         "North Tyneside Council lists collections at Home on Christmas Day "
-        "and New Year's Day, but councils often move Christmas and New Year "
-        "collections without updating their online calendar. Tap to check "
-        "the council's website.",
+        "and New Year's Day, but councils often move bank holiday collections "
+        "without updating their online calendar. Tap to check the council's "
+        "website.",
       );
     });
   });
