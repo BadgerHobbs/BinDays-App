@@ -155,7 +155,11 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
         binDays != null && binDays.isNotEmpty && lastRefresh != null;
 
     return binDaysFound
-        ? BinDaysFound(binDays: binDays, lastRefresh: lastRefresh)
+        ? BinDaysFound(
+          binDays: binDays,
+          lastRefresh: lastRefresh,
+          collector: location.collector,
+        )
         : const BinDaysNotFound();
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 // Internal Imports
 import 'package:bindays_app/extensions/date_time_extension.dart';
 import 'package:bindays_app/widgets/bin_days/bin_day_list_item.dart';
+import 'package:bindays_app/widgets/bin_days/holiday_badge.dart';
 
 class BinDayListGroup extends StatelessWidget {
   final BinDay binDay;
@@ -13,6 +14,8 @@ class BinDayListGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final holiday = binDay.holiday;
+
     return Column(
       children: [
         Row(
@@ -34,6 +37,14 @@ class BinDayListGroup extends StatelessWidget {
             ),
           ],
         ),
+        if (holiday != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: HolidayBadge(holiday: holiday),
+            ),
+          ),
         Column(
           children: binDay.bins.map((bin) => BinDayListItem(bin: bin)).toList(),
         ),
