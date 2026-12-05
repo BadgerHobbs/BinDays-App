@@ -14,6 +14,8 @@ class BinGroupListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return ListTile(
       dense: true,
       visualDensity: VisualDensity.compact,
@@ -36,13 +38,27 @@ class BinGroupListItem extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(
-            binGroup.nextDate.toShortDateString(),
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize,
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              // The bin days screen's banner explains the holiday warning.
+              if (binGroup.holiday != null)
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 16,
+                  color: colorScheme.error,
+                  semanticLabel: binGroup.holiday,
+                ),
+              Text(
+                binGroup.nextDate.toShortDateString(),
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
           Text(
             binGroup.nextDate.daysUntilString(),

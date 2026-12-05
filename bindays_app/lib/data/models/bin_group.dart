@@ -10,7 +10,10 @@ class BinGroup {
   /// The next date the bin is collected on.
   final DateTime nextDate;
 
-  const BinGroup({required this.bin, required this.nextDate});
+  /// The bank holiday the next date falls on, or null if none.
+  final String? holiday;
+
+  const BinGroup({required this.bin, required this.nextDate, this.holiday});
 
   /// Flattens bin days into one group per bin, keeping only the earliest
   /// (next) date for each, sorted soonest first then by name.
@@ -20,7 +23,11 @@ class BinGroup {
       for (final bin in binDay.bins) {
         final existing = groups[bin.name];
         if (existing == null || binDay.date.isBefore(existing.nextDate)) {
-          groups[bin.name] = BinGroup(bin: bin, nextDate: binDay.date);
+          groups[bin.name] = BinGroup(
+            bin: bin,
+            nextDate: binDay.date,
+            holiday: binDay.holiday,
+          );
         }
       }
     }

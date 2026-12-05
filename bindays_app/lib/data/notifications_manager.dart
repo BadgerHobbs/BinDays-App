@@ -4,8 +4,10 @@ import 'package:bindays_client/models/bin_day.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
+import 'package:url_launcher/url_launcher_string.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/holiday_warnings.dart';
 import 'package:bindays_app/data/models/bin_collection_notification.dart';
 import 'package:bindays_app/data/models/cancellation_token.dart';
 import 'package:bindays_app/data/shared_preferences_manager.dart';
@@ -20,6 +22,10 @@ class NotificationsManager {
   /// iOS limits scheduled notifications to 64. Reserve 1 slot for the
   /// "no more notifications" reminder.
   static const int _maxBinCollectionNotifications = 63;
+
+  /// Prefix of a notification payload that opens a website rather than a
+  /// saved address.
+  static const String _websitePayloadPrefix = 'website:';
 
   /// Token for the currently active scheduling operation. Cancelled when
   /// a new scheduling call supersedes it.
@@ -69,11 +75,25 @@ class NotificationsManager {
     }
   }
 
-  /// Handles a notification tap while the app is running: selects the
-  /// associated address (carried in the payload) and shows the bin days
-  /// screen for it.
+  /// Handles a notification tap while the app is running: opens the website
+  /// in the payload, or selects the associated address (carried in the
+  /// payload) and shows the bin days screen for it.
   static void _onNotificationTap(NotificationResponse response) {
-    _openLocation(response.payload);
+    final payload = response.payload;
+    if (payload != null && payload.startsWith(_websitePayloadPrefix)) {
+      _openWebsite(payload);
+      return;
+    }
+
+    _openLocation(payload);
+  }
+
+  /// Opens the website in a [_websitePayloadPrefix] notification [payload].
+  static Future<void> _openWebsite(String payload) async {
+    await launchUrlString(
+      payload.substring(_websitePayloadPrefix.length),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   /// Selects the location [locationId] (if it exists) and navigates to the
@@ -103,6 +123,11 @@ class NotificationsManager {
 
     final payload = details!.notificationResponse?.payload;
     if (payload == null || payload.isEmpty) return;
+
+    if (payload.startsWith(_websitePayloadPrefix)) {
+      await _openWebsite(payload);
+      return;
+    }
 
     await SharedPreferencesManager.setSelectedLocationId(payload);
   }
@@ -137,6 +162,7 @@ class NotificationsManager {
     BinDay binDay,
     BinCollectionNotification binCollectionNotification,
     String locationName,
+    String councilName,
   ) {
     // Join bin names together by ',' except the last one which is 'and'
     String binsToCollect = binDay.bins
@@ -156,8 +182,16 @@ class NotificationsManager {
 
     final plurality = binDay.bins.length == 1 ? "" : "s";
 
-    return "Collection of your $binsToCollect bin$plurality "
+    final body =
+        "Collection of your $binsToCollect bin$plurality "
         "at $locationName is $timeframe.";
+
+    final holiday = binDay.holiday;
+    if (holiday == null) {
+      return body;
+    }
+
+    return "$body ${HolidayWarnings.reminderLine(councilName, holiday)}";
   }
 
   /// Schedules all bin collection notifications.
@@ -166,7 +200,16 @@ class NotificationsManager {
   /// early and lets the newer call take over.
   static Future<void> _scheduleBinCollectionNotifications(
     List<BinCollectionNotification> binCollectionNotifications,
-    List<({String id, String name, List<BinDay> binDays})> locationBinDays,
+    List<
+      ({
+        String id,
+        String name,
+        String councilName,
+        Uri websiteUrl,
+        List<BinDay> binDays,
+      })
+    >
+    locationBinDays,
     CancellationToken cancellationToken,
   ) async {
     // Cancel only pending (not yet delivered) notifications, preserving
@@ -204,6 +247,7 @@ class NotificationsManager {
             BinCollectionNotification notification,
             String locationId,
             String locationName,
+            String councilName,
           })
         >[];
 
@@ -228,6 +272,7 @@ class NotificationsManager {
               notification: binCollectionNotification,
               locationId: location.id,
               locationName: location.name,
+              councilName: location.councilName,
             ));
           }
         }
@@ -237,8 +282,52 @@ class NotificationsManager {
     // Sort by date ascending so earliest notifications are scheduled first
     candidates.sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
-    // Truncate to the iOS limit, reserving 1 slot for the reminder
-    final toSchedule = candidates.take(_maxBinCollectionNotifications).toList();
+    // A heads-up for each location with bin days on a bank holiday, because
+    // councils often move those without updating their online calendar.
+    final headsUpTime = activeNotifications.first.time;
+    final headsUps = <({DateTime dateTime, String body, String payload})>[];
+    for (final location in locationBinDays) {
+      final headsUp = HolidayWarnings.nextHeadsUp(
+        location.binDays,
+        now,
+        headsUpTime.hour,
+        headsUpTime.minute,
+      );
+      if (headsUp == null) {
+        continue;
+      }
+
+      headsUps.add((
+        dateTime: headsUp.dateTime,
+        body: HolidayWarnings.headsUpText(
+          location.councilName,
+          location.name,
+          headsUp.holidays,
+        ),
+        payload: '$_websitePayloadPrefix${location.websiteUrl}',
+      ));
+    }
+
+    // Truncate to the iOS limit, reserving 1 slot for the reminder and one
+    // for each heads-up
+    final toSchedule =
+        candidates
+            .take(_maxBinCollectionNotifications - headsUps.length)
+            .toList();
+
+    for (final headsUp in headsUps) {
+      if (cancellationToken.isCancelled) return;
+
+      await flutterLocalNotificationsPlugin.zonedSchedule(
+        _generateNotificationId(),
+        'Check Your Bank Holiday Bin Days',
+        headsUp.body,
+        tz.TZDateTime.from(headsUp.dateTime, tz.local),
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: headsUp.payload,
+      );
+    }
 
     for (final candidate in toSchedule) {
       if (cancellationToken.isCancelled) return;
@@ -247,6 +336,7 @@ class NotificationsManager {
         candidate.binDay,
         candidate.notification,
         candidate.locationName,
+        candidate.councilName,
       );
       final plurality = candidate.binDay.bins.length == 1 ? "" : "s";
 
@@ -347,6 +437,8 @@ class NotificationsManager {
           (location) => (
             id: location.id,
             name: location.displayName,
+            councilName: location.collector.name,
+            websiteUrl: location.collector.websiteUrl,
             binDays: location.binDays ?? <BinDay>[],
           ),
         )
