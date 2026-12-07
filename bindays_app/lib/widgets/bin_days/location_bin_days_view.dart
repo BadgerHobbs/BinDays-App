@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/data/location_refresh_service.dart';
 import 'package:bindays_app/data/models/saved_location.dart';
 import 'package:bindays_app/data/shared_preferences_manager.dart';
@@ -155,7 +156,12 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
         binDays != null && binDays.isNotEmpty && lastRefresh != null;
 
     return binDaysFound
-        ? BinDaysFound(binDays: binDays, lastRefresh: lastRefresh)
+        ? BinDaysFound(
+          binDays: binDays,
+          lastRefresh: lastRefresh,
+          councilName: location.collector.name,
+          notices: CouncilNotices.current(location.notices, DateTime.now()),
+        )
         : const BinDaysNotFound();
   }
 

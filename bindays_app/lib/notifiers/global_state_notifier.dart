@@ -2,6 +2,7 @@
 import 'package:bindays_client/models/address.dart';
 import 'package:bindays_client/models/bin_day.dart';
 import 'package:bindays_client/models/collector.dart';
+import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 
 // Internal Imports
@@ -147,6 +148,7 @@ class GlobalStateNotifier extends ChangeNotifier {
       location.collector = collector;
       location.address = address;
       location.binDays = [];
+      location.notices = const [];
       location.lastRefresh = null;
       location.status = LocationStatus.ok;
     });
@@ -155,18 +157,20 @@ class GlobalStateNotifier extends ChangeNotifier {
 
   /// Apply the outcome of a refresh to a location in a single write.
   ///
-  /// Updates whichever of [binDays], [lastRefresh] and [status] are provided,
-  /// then persists the locations list once. Does not reschedule notifications;
-  /// callers reschedule once via [rescheduleNotifications] after a batch of
-  /// refreshes so notifications aren't rebuilt repeatedly.
+  /// Updates whichever of [binDays], [notices], [lastRefresh] and [status] are
+  /// provided, then persists the locations list once. Does not reschedule
+  /// notifications; callers reschedule once via [rescheduleNotifications]
+  /// after a batch of refreshes so notifications aren't rebuilt repeatedly.
   Future<void> applyRefreshResult(
     String id, {
     List<BinDay>? binDays,
+    List<Notice>? notices,
     DateTime? lastRefresh,
     LocationStatus? status,
   }) async {
     _updateLocationInPlace(id, (location) {
       if (binDays != null) location.binDays = binDays;
+      if (notices != null) location.notices = notices;
       if (lastRefresh != null) location.lastRefresh = lastRefresh;
       if (status != null) location.status = status;
     });

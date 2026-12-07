@@ -27,6 +27,7 @@ class SharedPreferencesManager {
   static const _requestReviewAfterKey = 'requestReviewAfter';
   static const _showBinTypeIconsKey = 'showBinTypeIcons';
   static const _groupByBinKey = 'groupByBin';
+  static const _noticeFirstSeenKey = 'noticeFirstSeen';
 
   static Future<void> loadSharedPreferences() async {
     if (_sharedPreferences != null) return;
@@ -269,5 +270,29 @@ class SharedPreferencesManager {
   /// Set group by bin in shared preferences.
   static Future<void> setGroupByBin(bool groupByBin) async {
     await _sharedPreferences?.setBool(_groupByBinKey, groupByBin);
+  }
+
+  /// Get when each council notice was first seen, keyed by
+  /// [CouncilNotices.headsUpKey], from shared preferences.
+  static Map<String, DateTime> getNoticeFirstSeen() {
+    final json = getSharedPreferenceJson(_noticeFirstSeenKey);
+    if (json == null) return {};
+    return (json as Map<String, dynamic>).map(
+      (key, value) => MapEntry(key, DateTime.parse(value as String)),
+    );
+  }
+
+  /// Set when each council notice was first seen in shared preferences.
+  static Future<void> setNoticeFirstSeen(
+    Map<String, DateTime> noticeFirstSeen,
+  ) async {
+    await setSharedPreferenceJson(
+      _noticeFirstSeenKey,
+      jsonEncode(
+        noticeFirstSeen.map(
+          (key, value) => MapEntry(key, value.toIso8601String()),
+        ),
+      ),
+    );
   }
 }

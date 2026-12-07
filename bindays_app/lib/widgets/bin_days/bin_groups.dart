@@ -1,15 +1,18 @@
 // External Imports
 import 'package:bindays_client/models/bin_day.dart';
+import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/data/models/bin_group.dart';
 import 'package:bindays_app/widgets/bin_days/bin_group_list_item.dart';
 
 class BinGroups extends StatelessWidget {
   final List<BinDay> binDays;
+  final List<Notice> notices;
 
-  const BinGroups({super.key, required this.binDays});
+  const BinGroups({super.key, required this.binDays, this.notices = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +21,15 @@ class BinGroups extends StatelessWidget {
     return Column(
       children:
           binGroups
-              .map((binGroup) => BinGroupListItem(binGroup: binGroup))
+              .map(
+                (binGroup) => BinGroupListItem(
+                  binGroup: binGroup,
+                  hasNotice: CouncilNotices.coversDate(
+                    notices,
+                    binGroup.nextDate,
+                  ),
+                ),
+              )
               .toList(),
     );
   }

@@ -1,5 +1,6 @@
 // External Imports
 import 'package:bindays_client/models/bin_day.dart';
+import 'package:bindays_client/models/notice.dart';
 
 // Internal Imports
 import 'package:bindays_app/client/bindays_client.dart';
@@ -16,7 +17,11 @@ class LocationRefreshResult {
   /// The fetched bin days, non-null only when [status] is [LocationStatus.ok].
   final List<BinDay>? binDays;
 
-  const LocationRefreshResult(this.status, [this.binDays]);
+  /// The fetched council notices, non-null only when [status] is
+  /// [LocationStatus.ok].
+  final List<Notice>? notices;
+
+  const LocationRefreshResult(this.status, [this.binDays, this.notices]);
 }
 
 /// Fetches bin days for a single location and writes the result back to the
@@ -33,17 +38,22 @@ class LocationRefreshService {
     SavedLocation location,
   ) async {
     try {
-      final binDays = await binDaysClient.getBinDays(
+      final result = await binDaysClient.getBinDaysResult(
         location.collector,
         location.address,
       );
       await globalStateNotifier.applyRefreshResult(
         location.id,
-        binDays: binDays,
+        binDays: result.binDays,
+        notices: result.notices,
         lastRefresh: DateTime.now(),
         status: LocationStatus.ok,
       );
-      return LocationRefreshResult(LocationStatus.ok, binDays);
+      return LocationRefreshResult(
+        LocationStatus.ok,
+        result.binDays,
+        result.notices,
+      );
     } catch (e) {
       if (isCollectorVersionOutdated(e)) {
         await globalStateNotifier.applyRefreshResult(
