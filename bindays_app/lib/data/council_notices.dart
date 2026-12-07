@@ -23,18 +23,25 @@ class CouncilNotices {
         .toList();
   }
 
-  /// Gets whether any of [notices] covers [date]. Only notices with a first
-  /// date cover a day, because without one the council hasn't said which
-  /// collections it affects.
-  static bool coversDate(List<Notice> notices, DateTime date) {
+  /// Gets the first of [notices] that covers [date], or null if none does.
+  /// Only notices with a first date cover a day, because without one the
+  /// council hasn't said which collections it affects.
+  static Notice? noticeCovering(List<Notice> notices, DateTime date) {
     final day = _day(date);
-    return notices.any((notice) {
+    for (final notice in notices) {
       final from = notice.from;
-      return from != null &&
+      if (from != null &&
           !day.isBefore(_day(from)) &&
-          !day.isAfter(_day(notice.until));
-    });
+          !day.isAfter(_day(notice.until))) {
+        return notice;
+      }
+    }
+    return null;
   }
+
+  /// Gets whether any of [notices] covers [date].
+  static bool coversDate(List<Notice> notices, DateTime date) =>
+      noticeCovering(notices, date) != null;
 
   /// Gets the line added to a bin collection reminder for a date a notice
   /// from [councilName] covers.
@@ -43,7 +50,8 @@ class CouncilNotices {
         "Open BinDays to read it.";
   }
 
-  /// Gets the title of the heads-up for a notice from [councilName].
+  /// Gets the title of a notice from [councilName], as its banner and
+  /// heads-up show it.
   static String headsUpTitle(String councilName) => "$councilName Notice";
 
   /// Gets the body of the heads-up for [notice] at [locationName], cut short
@@ -60,9 +68,15 @@ class CouncilNotices {
   }
 
   /// Gets the key that identifies [notice] at the location [locationId], so
-  /// its heads-up is only sent once.
-  static String headsUpKey(String locationId, Notice notice) {
+  /// its heads-up is only sent once and it stays dismissed.
+  static String key(String locationId, Notice notice) {
     return '$locationId|${notice.url}|${notice.until.toIso8601String()}';
+  }
+
+  /// Gets whether the notice a [key] identifies ended before [now].
+  static bool hasKeyEnded(String key, DateTime now) {
+    final until = DateTime.parse(key.substring(key.lastIndexOf('|') + 1));
+    return _day(until).isBefore(_day(now));
   }
 
   /// Gets when to send the heads-up for [notice], first seen at [firstSeen],

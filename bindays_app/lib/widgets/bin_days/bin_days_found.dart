@@ -16,17 +16,25 @@ class BinDaysFound extends StatelessWidget {
   final DateTime _lastRefresh;
   final String _councilName;
   final List<Notice> _notices;
+  final List<Notice> _bannerNotices;
+  final void Function(Notice notice) _onDismissNotice;
 
+  /// Shows [binDays], marking those [notices] cover, with a banner for each
+  /// of [bannerNotices] (the notices not dismissed with [onDismissNotice]).
   const BinDaysFound({
     super.key,
     required List<BinDay> binDays,
     required DateTime lastRefresh,
     required String councilName,
     List<Notice> notices = const [],
+    List<Notice> bannerNotices = const [],
+    required void Function(Notice notice) onDismissNotice,
   }) : _lastRefresh = lastRefresh,
        _binDays = binDays,
        _councilName = councilName,
-       _notices = notices;
+       _notices = notices,
+       _bannerNotices = bannerNotices,
+       _onDismissNotice = onDismissNotice;
 
   @override
   Widget build(BuildContext context) {
@@ -35,15 +43,27 @@ class BinDaysFound extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final notice in _notices) ...[
-            CouncilNoticeBanner(councilName: _councilName, notice: notice),
+          for (final notice in _bannerNotices) ...[
+            CouncilNoticeBanner(
+              councilName: _councilName,
+              notice: notice,
+              onDismiss: () => _onDismissNotice(notice),
+            ),
             const SizedBox(height: 25),
           ],
           BinDayHeader(binDay: _binDays.first),
           const SizedBox(height: 25),
           globalStateNotifier.groupByBin
-              ? BinGroups(binDays: _binDays, notices: _notices)
-              : BinDayGroups(binDays: _binDays, notices: _notices),
+              ? BinGroups(
+                binDays: _binDays,
+                notices: _notices,
+                councilName: _councilName,
+              )
+              : BinDayGroups(
+                binDays: _binDays,
+                notices: _notices,
+                councilName: _councilName,
+              ),
           const SizedBox(height: 25),
           Text(
             "Refreshed on ${DateFormat("dd/MM/yyyy").format(_lastRefresh)} at ${DateFormat("HH:mm").format(_lastRefresh)}",

@@ -1,5 +1,6 @@
 // External Imports
 import 'package:bindays_client/models/bin_day.dart';
+import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 
 // Internal Imports
@@ -10,13 +11,17 @@ import 'package:bindays_app/widgets/bin_days/council_notice_mark.dart';
 class BinDayListGroup extends StatelessWidget {
   final BinDay binDay;
 
-  /// Whether a council notice covers this bin day.
-  final bool hasNotice;
+  /// The council notice that covers this bin day, if any.
+  final Notice? notice;
+
+  /// The name of the council the notice is from.
+  final String councilName;
 
   const BinDayListGroup({
     super.key,
     required this.binDay,
-    this.hasNotice = false,
+    this.notice,
+    this.councilName = '',
   });
 
   @override
@@ -42,10 +47,10 @@ class BinDayListGroup extends StatelessWidget {
             ),
           ],
         ),
-        if (hasNotice)
-          const Align(
+        if (notice != null)
+          Align(
             alignment: Alignment.centerLeft,
-            child: CouncilNoticeMark(),
+            child: CouncilNoticeMark(councilName: councilName, notice: notice!),
           ),
         Column(
           children: binDay.bins.map((bin) => BinDayListItem(bin: bin)).toList(),

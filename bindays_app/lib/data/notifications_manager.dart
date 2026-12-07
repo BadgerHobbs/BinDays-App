@@ -26,7 +26,7 @@ typedef _LocationSchedule =
     });
 
 /// A heads-up about a council notice, identified by its
-/// [CouncilNotices.headsUpKey].
+/// [CouncilNotices.key].
 typedef _NoticeHeadsUp =
     ({
       String key,
@@ -393,13 +393,12 @@ class NotificationsManager {
     DateTime now,
   ) async {
     final firstSeen = SharedPreferencesManager.getNoticeFirstSeen();
-    final today = DateTime(now.year, now.month, now.day);
     final currentKeys = <String>{};
     final headsUps = <_NoticeHeadsUp>[];
 
     for (final location in locationBinDays) {
       for (final notice in CouncilNotices.current(location.notices, now)) {
-        final key = CouncilNotices.headsUpKey(location.id, notice);
+        final key = CouncilNotices.key(location.id, notice);
         currentKeys.add(key);
 
         final dateTime = CouncilNotices.headsUpTime(
@@ -424,14 +423,10 @@ class NotificationsManager {
 
     // Forget notices that have ended. A notice missing from one refresh (its
     // page briefly down, say) keeps its entry so it isn't sent again.
-    firstSeen.removeWhere((key, _) {
-      if (currentKeys.contains(key)) {
-        return false;
-      }
-
-      final until = DateTime.parse(key.substring(key.lastIndexOf('|') + 1));
-      return DateTime(until.year, until.month, until.day).isBefore(today);
-    });
+    firstSeen.removeWhere(
+      (key, _) =>
+          !currentKeys.contains(key) && CouncilNotices.hasKeyEnded(key, now),
+    );
     await SharedPreferencesManager.setNoticeFirstSeen(firstSeen);
 
     return headsUps;
