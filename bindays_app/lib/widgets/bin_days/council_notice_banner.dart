@@ -5,10 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/misc/navigators.dart';
 
-/// A one-line banner saying the council has notices about its collections at
-/// the location [locationId]. Tapping it opens the council notices page.
+/// A one-line banner saying [councilName] has notices about its collections.
+/// Tapping it opens the council notices page.
 class CouncilNoticeBanner extends StatelessWidget {
-  final String locationId;
   final String councilName;
 
   /// How many notices the user hasn't hidden.
@@ -16,7 +15,6 @@ class CouncilNoticeBanner extends StatelessWidget {
 
   const CouncilNoticeBanner({
     super.key,
-    required this.locationId,
     required this.councilName,
     required this.count,
   });
@@ -33,8 +31,7 @@ class CouncilNoticeBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () =>
-              navigateToCouncilNoticesPage(context, locationId: locationId),
+          onTap: () => navigateToCouncilNoticesPage(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(

@@ -25,7 +25,7 @@ typedef _LocationSchedule =
     });
 
 /// A heads-up about a council notice, identified by its
-/// [CouncilNotices.key].
+/// [CouncilNotices.headsUpKey].
 typedef _NoticeHeadsUp =
     ({
       String key,
@@ -45,12 +45,12 @@ class NotificationsManager {
   static const int _maxBinCollectionNotifications = 63;
 
   /// Prefix of a notification payload that shows a council notice, followed
-  /// by the notice's [CouncilNotices.key].
+  /// by the notice's [CouncilNotices.headsUpKey].
   static const String _noticePayloadPrefix = 'notice:';
 
-  /// The [CouncilNotices.key] of the notice a tapped heads-up asks to show.
-  /// The bin days screen for the notice's address shows it when it is built,
-  /// then clears this.
+  /// The [CouncilNotices.headsUpKey] of the notice a tapped heads-up asks to
+  /// show. The bin days screen for the notice's address opens it when it is
+  /// built, then clears this.
   static String? pendingNoticeKey;
 
   /// Token for the currently active scheduling operation. Cancelled when
@@ -112,8 +112,8 @@ class NotificationsManager {
     pendingNoticeKey = _getNoticeKey(payload);
   }
 
-  /// Gets the [CouncilNotices.key] of the notice a heads-up [payload] is
-  /// about, or null if it isn't a heads-up.
+  /// Gets the [CouncilNotices.headsUpKey] of the notice a heads-up [payload]
+  /// is about, or null if it isn't a heads-up.
   static String? _getNoticeKey(String? payload) {
     if (payload == null || !payload.startsWith(_noticePayloadPrefix)) {
       return null;
@@ -405,7 +405,7 @@ class NotificationsManager {
 
     for (final location in locationBinDays) {
       for (final notice in CouncilNotices.current(location.notices, now)) {
-        final key = CouncilNotices.key(location.id, notice);
+        final key = CouncilNotices.headsUpKey(location.id, notice);
         currentKeys.add(key);
 
         final dateTime = CouncilNotices.headsUpTime(

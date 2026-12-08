@@ -9,7 +9,6 @@ import 'package:bindays_app/misc/navigators.dart';
 /// Marks a bin day that a council notice covers. Tapping it shows the
 /// notice on the council notices page.
 class CouncilNoticeMark extends StatelessWidget {
-  final String locationId;
   final Notice notice;
 
   /// Whether to show only the icon, for compact places.
@@ -17,7 +16,6 @@ class CouncilNoticeMark extends StatelessWidget {
 
   const CouncilNoticeMark({
     super.key,
-    required this.locationId,
     required this.notice,
     this.iconOnly = false,
   });
@@ -37,8 +35,7 @@ class CouncilNoticeMark extends StatelessWidget {
       borderRadius: BorderRadius.circular(5),
       onTap: () => navigateToCouncilNoticesPage(
         context,
-        locationId: locationId,
-        noticeKey: CouncilNotices.key(locationId, notice),
+        noticeKey: CouncilNotices.key(notice),
       ),
       child:
           iconOnly

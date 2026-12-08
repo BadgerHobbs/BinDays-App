@@ -176,17 +176,10 @@ void navigateToReportIssuePage(
   );
 }
 
-/// Navigate to CouncilNoticesPage for the location [locationId], scrolled
-/// to the notice [noticeKey] if one is given.
-void navigateToCouncilNoticesPage(
-  BuildContext context, {
-  required String locationId,
-  String? noticeKey,
-}) {
-  _navigateToPage(
-    context,
-    CouncilNoticesPage(locationId: locationId, noticeKey: noticeKey),
-  );
+/// Navigate to CouncilNoticesPage, scrolled to the notice [noticeKey] if one
+/// is given.
+void navigateToCouncilNoticesPage(BuildContext context, {String? noticeKey}) {
+  _navigateToPage(context, CouncilNoticesPage(noticeKey: noticeKey));
 }
 
 /// Navigates to a specified page.

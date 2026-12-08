@@ -158,11 +158,10 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
     NotificationsManager.pendingNoticeKey = null;
 
     for (final notice in location.notices) {
-      if (CouncilNotices.key(location.id, notice) == key) {
+      if (CouncilNotices.headsUpKey(location.id, notice) == key) {
         navigateToCouncilNoticesPage(
           context,
-          locationId: location.id,
-          noticeKey: key,
+          noticeKey: CouncilNotices.key(notice),
         );
         return;
       }
@@ -188,10 +187,8 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
         ? BinDaysFound(
           binDays: binDays,
           lastRefresh: lastRefresh,
-          locationId: location.id,
           councilName: location.collector.name,
           notices: globalStateNotifier.shownNotices(location),
-          hiddenNoticeCount: globalStateNotifier.hiddenNotices(location).length,
         )
         : const BinDaysNotFound();
   }

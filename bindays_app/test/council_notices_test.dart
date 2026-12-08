@@ -39,24 +39,52 @@ void main() {
       final shownNotice = _notice(text: 'Collections are a day later.');
       final endedNotice = _notice(until: '2026-12-01');
       final notices = [hiddenNotice, shownNotice, endedNotice];
-      final hiddenKeys = {CouncilNotices.key('home', hiddenNotice)};
+      final hiddenKeys = {CouncilNotices.key(hiddenNotice)};
       final now = DateTime(2026, 12, 8);
 
-      expect(CouncilNotices.shown('home', notices, hiddenKeys, now), [
-        shownNotice,
-      ]);
-      expect(CouncilNotices.hidden('home', notices, hiddenKeys, now), [
-        hiddenNotice,
-      ]);
+      expect(CouncilNotices.shown(notices, hiddenKeys, now), [shownNotice]);
+      expect(CouncilNotices.hidden(notices, hiddenKeys, now), [hiddenNotice]);
+    });
+  });
+
+  group('key', () {
+    test('tells apart notices from one page with the same dates', () {
+      final garden = _notice(text: 'Garden waste stops for Christmas.');
+      final festive = _notice(text: 'Collections are a day later.');
+
+      expect(CouncilNotices.key(garden), isNot(CouncilNotices.key(festive)));
     });
 
-    test('hides a notice only at the location it was hidden at', () {
+    test('gives a heads-up key per address that ends with the notice', () {
       final notice = _notice();
-      final hiddenKeys = {CouncilNotices.key('home', notice)};
-      final now = DateTime(2026, 12, 8);
+      final headsUpKey = CouncilNotices.headsUpKey('home', notice);
 
-      expect(CouncilNotices.shown('work', [notice], hiddenKeys, now), [
+      expect(headsUpKey, isNot(CouncilNotices.headsUpKey('work', notice)));
+      expect(
+        CouncilNotices.hasKeyEnded(headsUpKey, DateTime(2027, 1, 4)),
+        isFalse,
+      );
+      expect(
+        CouncilNotices.hasKeyEnded(headsUpKey, DateTime(2027, 1, 5)),
+        isTrue,
+      );
+    });
+  });
+
+  group('unique', () {
+    test('lists a notice two addresses share once', () {
+      final notice = _notice();
+      final other = _notice(text: 'Garden waste stops for Christmas.');
+
+      final notices = CouncilNotices.unique([
+        (councilName: 'Rochford District Council', notice: notice),
+        (councilName: 'Rochford District Council', notice: notice),
+        (councilName: 'Rochford District Council', notice: other),
+      ]);
+
+      expect(notices.map((councilNotice) => councilNotice.notice), [
         notice,
+        other,
       ]);
     });
   });

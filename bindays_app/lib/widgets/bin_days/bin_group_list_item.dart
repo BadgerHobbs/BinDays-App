@@ -15,14 +15,10 @@ class BinGroupListItem extends StatelessWidget {
   /// The council notice that covers the bin's next collection, if any.
   final Notice? notice;
 
-  /// The id of the location the notice is for.
-  final String locationId;
-
   const BinGroupListItem({
     super.key,
     required this.binGroup,
     this.notice,
-    this.locationId = '',
   });
 
   @override
@@ -54,11 +50,7 @@ class BinGroupListItem extends StatelessWidget {
             spacing: 4,
             children: [
               if (notice != null)
-                CouncilNoticeMark(
-                  locationId: locationId,
-                  notice: notice!,
-                  iconOnly: true,
-                ),
+                CouncilNoticeMark(notice: notice!, iconOnly: true),
               Text(
                 binGroup.nextDate.toShortDateString(),
                 textAlign: TextAlign.end,

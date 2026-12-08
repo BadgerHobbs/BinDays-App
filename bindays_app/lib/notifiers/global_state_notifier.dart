@@ -287,31 +287,36 @@ class GlobalStateNotifier extends ChangeNotifier {
   /// Get the current council notices at [location] the user hasn't hidden.
   List<Notice> shownNotices(SavedLocation location) {
     return CouncilNotices.shown(
-      location.id,
       location.notices,
       _hiddenNotices,
       DateTime.now(),
     );
   }
 
-  /// Get the current council notices at [location] the user has hidden.
-  List<Notice> hiddenNotices(SavedLocation location) {
-    return CouncilNotices.hidden(
-      location.id,
-      location.notices,
-      _hiddenNotices,
-      DateTime.now(),
-    );
-  }
+  /// Get the current council notices at every saved location, once each,
+  /// that the user hasn't hidden.
+  List<CouncilNotice> get allShownNotices => CouncilNotices.unique([
+    for (final location in _locations)
+      for (final notice in shownNotices(location))
+        (councilName: location.collector.name, notice: notice),
+  ]);
 
-  /// Hides [notice] at the location [locationId], or shows it again when
-  /// [hidden] is false, forgetting hidden notices that have ended.
-  Future<void> setNoticeHidden(
-    String locationId,
-    Notice notice,
-    bool hidden,
-  ) async {
-    final key = CouncilNotices.key(locationId, notice);
+  /// Get the current council notices at every saved location, once each,
+  /// that the user has hidden.
+  List<CouncilNotice> get allHiddenNotices => CouncilNotices.unique([
+    for (final location in _locations)
+      for (final notice in CouncilNotices.hidden(
+        location.notices,
+        _hiddenNotices,
+        DateTime.now(),
+      ))
+        (councilName: location.collector.name, notice: notice),
+  ]);
+
+  /// Hides [notice] at every saved location, or shows it again when [hidden]
+  /// is false, forgetting hidden notices that have ended.
+  Future<void> setNoticeHidden(Notice notice, bool hidden) async {
+    final key = CouncilNotices.key(notice);
     final now = DateTime.now();
     _hiddenNotices = {..._hiddenNotices}
       ..removeWhere(

@@ -4,25 +4,18 @@ import 'package:flutter/material.dart';
 
 // Internal Imports
 import 'package:bindays_app/data/council_notices.dart';
-import 'package:bindays_app/data/models/saved_location.dart';
 import 'package:bindays_app/notifiers/global_notifiers.dart';
 import 'package:bindays_app/pages/safe_base_page.dart';
 import 'package:bindays_app/widgets/url_link.dart';
 
-/// Shows the notices a location's council publishes about its collections,
-/// in the council's own words. Each can be hidden once read, which also
-/// stops its marks on bin days and its notifications.
+/// Shows the notices the councils of every saved address publish about
+/// their collections, in the councils' own words. Each can be hidden once
+/// read, which also stops its marks on bin days and its notifications.
 class CouncilNoticesPage extends StatefulWidget {
-  final String locationId;
-
   /// The [CouncilNotices.key] of the notice to scroll to, if any.
   final String? noticeKey;
 
-  const CouncilNoticesPage({
-    super.key,
-    required this.locationId,
-    this.noticeKey,
-  });
+  const CouncilNoticesPage({super.key, this.noticeKey});
 
   @override
   State<CouncilNoticesPage> createState() => _CouncilNoticesPageState();
@@ -32,26 +25,16 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
   final Map<String, GlobalKey> _noticeWidgetKeys = {};
   bool _showHidden = false;
 
-  /// The location whose notices this page shows.
-  SavedLocation? get _location {
-    for (final location in globalStateNotifier.locations) {
-      if (location.id == widget.locationId) return location;
-    }
-    return null;
-  }
-
   @override
   void initState() {
     super.initState();
 
     // Show hidden notices straight away when the notice asked for is one of
     // them. They are also shown whenever no others are left.
-    final location = _location;
-    if (location != null) {
-      _showHidden = globalStateNotifier
-          .hiddenNotices(location)
-          .any((notice) => _key(location, notice) == widget.noticeKey);
-    }
+    _showHidden = globalStateNotifier.allHiddenNotices.any(
+      (councilNotice) =>
+          CouncilNotices.key(councilNotice.notice) == widget.noticeKey,
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToNotice());
     globalStateNotifier.addListener(_onStateChanged);
@@ -69,9 +52,6 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
     }
   }
 
-  String _key(SavedLocation location, Notice notice) =>
-      CouncilNotices.key(location.id, notice);
-
   /// Scrolls to the notice the page was opened for.
   void _scrollToNotice() {
     final context = _noticeWidgetKeys[widget.noticeKey]?.currentContext;
@@ -82,11 +62,11 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
 
   /// Hides [notice], going back to the bin days screen once no notices are
   /// left to read, with the chance to undo it.
-  Future<void> _hideNotice(SavedLocation location, Notice notice) async {
+  Future<void> _hideNotice(Notice notice) async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    await globalStateNotifier.setNoticeHidden(location.id, notice, true);
+    await globalStateNotifier.setNoticeHidden(notice, true);
 
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
@@ -95,26 +75,25 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
         persist: false,
         action: SnackBarAction(
           label: "Undo",
-          onPressed: () =>
-              globalStateNotifier.setNoticeHidden(location.id, notice, false),
+          onPressed: () => globalStateNotifier.setNoticeHidden(notice, false),
         ),
       ),
     );
 
-    if (globalStateNotifier.shownNotices(location).isEmpty &&
+    if (globalStateNotifier.allShownNotices.isEmpty &&
         navigator.canPop()) {
       navigator.pop();
     }
   }
 
-  Widget _buildNotice(SavedLocation location, Notice notice, bool hidden) {
+  Widget _buildNotice(CouncilNotice councilNotice, bool hidden) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final councilName = location.collector.name;
+    final (:councilName, :notice) = councilNotice;
 
     return Padding(
       key: _noticeWidgetKeys.putIfAbsent(
-        _key(location, notice),
+        CouncilNotices.key(notice),
         () => GlobalKey(),
       ),
       padding: const EdgeInsets.only(bottom: 16),
@@ -179,11 +158,10 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
                     ),
                     onPressed: hidden
                         ? () => globalStateNotifier.setNoticeHidden(
-                          location.id,
                           notice,
                           false,
                         )
-                        : () => _hideNotice(location, notice),
+                        : () => _hideNotice(notice),
                     child: Text(
                       hidden ? "Show again" : "Got it",
                       style: const TextStyle(fontWeight: FontWeight.bold),
@@ -200,14 +178,9 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final location = _location;
-    if (location == null) {
-      return const SizedBox();
-    }
-
     final theme = Theme.of(context);
-    final shown = globalStateNotifier.shownNotices(location);
-    final hidden = globalStateNotifier.hiddenNotices(location);
+    final shown = globalStateNotifier.allShownNotices;
+    final hidden = globalStateNotifier.allHiddenNotices;
     final showHidden = _showHidden || shown.isEmpty;
 
     return Scaffold(
@@ -217,27 +190,21 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                location.displayName,
-                style: TextStyle(
-                  fontSize: theme.textTheme.bodyLarge!.fontSize,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 16),
               if (shown.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
-                    "You've read all the notices from "
-                    "${location.collector.name}.",
+                    hidden.isEmpty
+                        ? "Your councils have no notices about collections "
+                              "right now."
+                        : "You've read all your council notices.",
                     style: TextStyle(
                       fontSize: theme.textTheme.bodyLarge!.fontSize,
                     ),
                   ),
                 ),
-              for (final notice in shown)
-                _buildNotice(location, notice, false),
+              for (final councilNotice in shown)
+                _buildNotice(councilNotice, false),
               if (hidden.isNotEmpty && !showHidden)
                 Center(
                   child: TextButton(
@@ -261,8 +228,8 @@ class _CouncilNoticesPageState extends State<CouncilNoticesPage> {
                     ),
                   ),
                 ),
-                for (final notice in hidden)
-                  _buildNotice(location, notice, true),
+                for (final councilNotice in hidden)
+                  _buildNotice(councilNotice, true),
               ],
             ],
           ),

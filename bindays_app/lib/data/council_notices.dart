@@ -1,6 +1,9 @@
 // External Imports
 import 'package:bindays_client/models/notice.dart';
 
+/// A notice and the name of the council that published it.
+typedef CouncilNotice = ({String councilName, Notice notice});
+
 /// Helpers for the notices councils publish about their collections, such as
 /// Christmas and New Year changes their address lookup doesn't show.
 class CouncilNotices {
@@ -20,29 +23,38 @@ class CouncilNotices {
         .toList();
   }
 
-  /// Gets the [notices] at the location [locationId] still current on [now]
-  /// whose [key] isn't in [hiddenKeys].
+  /// Gets the [notices] still current on [now] whose [key] isn't in
+  /// [hiddenKeys].
   static List<Notice> shown(
-    String locationId,
     List<Notice> notices,
     Set<String> hiddenKeys,
     DateTime now,
   ) {
-    return current(notices, now)
-        .where((notice) => !hiddenKeys.contains(key(locationId, notice)))
-        .toList();
+    return current(
+      notices,
+      now,
+    ).where((notice) => !hiddenKeys.contains(key(notice))).toList();
   }
 
-  /// Gets the [notices] at the location [locationId] still current on [now]
-  /// whose [key] is in [hiddenKeys].
+  /// Gets the [notices] still current on [now] whose [key] is in
+  /// [hiddenKeys].
   static List<Notice> hidden(
-    String locationId,
     List<Notice> notices,
     Set<String> hiddenKeys,
     DateTime now,
   ) {
-    return current(notices, now)
-        .where((notice) => hiddenKeys.contains(key(locationId, notice)))
+    return current(
+      notices,
+      now,
+    ).where((notice) => hiddenKeys.contains(key(notice))).toList();
+  }
+
+  /// Gets [notices] without repeats, keeping the first of each [key], since
+  /// saved addresses with the same council get the same notices.
+  static List<CouncilNotice> unique(Iterable<CouncilNotice> notices) {
+    final keys = <String>{};
+    return notices
+        .where((councilNotice) => keys.add(key(councilNotice.notice)))
         .toList();
   }
 
@@ -92,14 +104,19 @@ class CouncilNotices {
         "Tap to read it.";
   }
 
-  /// Gets the key that identifies [notice] at the location [locationId], so
-  /// its heads-up is only sent once and hiding it hides only it. It includes
-  /// a hash of the text because one council page can carry several notices
-  /// with the same dates, so a notice the council rewrites counts as new.
-  static String key(String locationId, Notice notice) {
-    return '$locationId|${notice.url}|${_textHash(notice.text)}|'
+  /// Gets the key that identifies [notice], so hiding it hides only it, at
+  /// every address. It includes a hash of the text because one council page
+  /// can carry several notices with the same dates, so a notice the council
+  /// rewrites counts as new.
+  static String key(Notice notice) {
+    return '${notice.url}|${_textHash(notice.text)}|'
         '${notice.until.toIso8601String()}';
   }
+
+  /// Gets the key that identifies the heads-up for [notice] at the location
+  /// [locationId], so it is only sent once.
+  static String headsUpKey(String locationId, Notice notice) =>
+      '$locationId|${key(notice)}';
 
   /// Gets a hash of [text] that stays the same between app runs, unlike
   /// [String.hashCode].
@@ -111,7 +128,8 @@ class CouncilNotices {
     return hash;
   }
 
-  /// Gets whether the notice a [key] identifies ended before [now].
+  /// Gets whether the notice a [key] or [headsUpKey] identifies ended before
+  /// [now].
   static bool hasKeyEnded(String key, DateTime now) {
     final until = DateTime.parse(key.substring(key.lastIndexOf('|') + 1));
     return _day(until).isBefore(_day(now));
