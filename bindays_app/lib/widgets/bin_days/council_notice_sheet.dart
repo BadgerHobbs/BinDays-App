@@ -62,7 +62,7 @@ Future<void> showCouncilNoticeSheet(
                   spacing: 10,
                   children: [
                     PrimaryButton(
-                      text: "Open Council Page",
+                      text: "Open Council Website",
                       onPressed: () => openCouncilNoticePage(notice),
                     ),
                     if (onDismiss != null)
