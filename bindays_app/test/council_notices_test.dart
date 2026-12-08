@@ -88,26 +88,12 @@ void main() {
   });
 
   group('headsUpText', () {
-    test('joins lines and names the location', () {
-      final text = CouncilNotices.headsUpText(
-        _notice(text: 'Christmas changes\nCollections are a day later.'),
-        '12 Oak Street',
-      );
-
+    test('names the council and location without quoting the notice', () {
       expect(
-        text,
-        'For 12 Oak Street: Christmas changes Collections are a day later.',
+        CouncilNotices.headsUpText('Test Council', '12 Oak Street'),
+        'Test Council has a notice about collections at 12 Oak Street. '
+        'Tap to read it.',
       );
-    });
-
-    test('cuts long text at a word', () {
-      final text = CouncilNotices.headsUpText(
-        _notice(text: List.filled(100, 'collections').join(' ')),
-        'Home',
-      );
-
-      expect(text.length, lessThan(320));
-      expect(text, endsWith('collections…'));
     });
   });
 

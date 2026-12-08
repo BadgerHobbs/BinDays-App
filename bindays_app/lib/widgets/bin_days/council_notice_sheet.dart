@@ -1,27 +1,18 @@
 // External Imports
 import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 // Internal Imports
 import 'package:bindays_app/data/council_notices.dart';
-import 'package:bindays_app/widgets/primary_button.dart';
-import 'package:bindays_app/widgets/secondary_button.dart';
-
-/// Opens the council page [notice] was taken from.
-Future<void> openCouncilNoticePage(Notice notice) async {
-  await launchUrlString(notice.url, mode: LaunchMode.externalApplication);
-}
+import 'package:bindays_app/widgets/url_link.dart';
 
 /// Shows the whole of a notice [councilName] publishes, in the council's own
-/// words, with a button to open the council page it came from, and one to
-/// dismiss its banner when [onDismiss] is given.
+/// words, with a link to the council page it came from.
 Future<void> showCouncilNoticeSheet(
   BuildContext context,
   String councilName,
-  Notice notice, {
-  VoidCallback? onDismiss,
-}) {
+  Notice notice,
+) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -58,22 +49,12 @@ Future<void> showCouncilNoticeSheet(
                     ),
                   ),
                 ),
-                Column(
-                  spacing: 10,
-                  children: [
-                    PrimaryButton(
-                      text: "Open Council Website",
-                      onPressed: () => openCouncilNoticePage(notice),
-                    ),
-                    if (onDismiss != null)
-                      SecondaryButton(
-                        text: "Dismiss",
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          onDismiss();
-                        },
-                      ),
-                  ],
+                Center(
+                  child: UrlLink(
+                    text: "Visit $councilName website",
+                    url: notice.url,
+                    fontSize: theme.textTheme.bodyLarge!.fontSize,
+                  ),
                 ),
               ],
             ),

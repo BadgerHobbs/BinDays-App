@@ -1,6 +1,5 @@
 // External Imports
 import 'package:bindays_client/models/bin_day.dart';
-import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 
@@ -160,26 +159,10 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
 
     for (final notice in location.notices) {
       if (CouncilNotices.key(location.id, notice) == key) {
-        showCouncilNoticeSheet(
-          context,
-          location.collector.name,
-          notice,
-          onDismiss: () => _dismissNotice(location, notice),
-        );
+        showCouncilNoticeSheet(context, location.collector.name, notice);
         return;
       }
     }
-  }
-
-  /// Hides the banner for [notice] at [location] for good, forgetting
-  /// dismissed notices that have ended.
-  Future<void> _dismissNotice(SavedLocation location, Notice notice) async {
-    final now = DateTime.now();
-    final dismissedNotices = SharedPreferencesManager.getDismissedNotices()
-      ..add(CouncilNotices.key(location.id, notice))
-      ..removeWhere((key) => CouncilNotices.hasKeyEnded(key, now));
-    await SharedPreferencesManager.setDismissedNotices(dismissedNotices);
-    setState(() {});
   }
 
   Widget _buildContent(SavedLocation location) {
@@ -197,24 +180,13 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
     final binDaysFound =
         binDays != null && binDays.isNotEmpty && lastRefresh != null;
 
-    final notices = CouncilNotices.current(location.notices, DateTime.now());
-    final dismissedNotices = SharedPreferencesManager.getDismissedNotices();
 
     return binDaysFound
         ? BinDaysFound(
           binDays: binDays,
           lastRefresh: lastRefresh,
           councilName: location.collector.name,
-          notices: notices,
-          bannerNotices:
-              notices
-                  .where(
-                    (notice) => !dismissedNotices.contains(
-                      CouncilNotices.key(location.id, notice),
-                    ),
-                  )
-                  .toList(),
-          onDismissNotice: (notice) => _dismissNotice(location, notice),
+          notices: CouncilNotices.current(location.notices, DateTime.now()),
         )
         : const BinDaysNotFound();
   }

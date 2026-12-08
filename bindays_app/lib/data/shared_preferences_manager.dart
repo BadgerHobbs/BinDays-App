@@ -28,7 +28,6 @@ class SharedPreferencesManager {
   static const _showBinTypeIconsKey = 'showBinTypeIcons';
   static const _groupByBinKey = 'groupByBin';
   static const _noticeFirstSeenKey = 'noticeFirstSeen';
-  static const _dismissedNoticesKey = 'dismissedNotices';
 
   static Future<void> loadSharedPreferences() async {
     if (_sharedPreferences != null) return;
@@ -294,21 +293,6 @@ class SharedPreferencesManager {
           (key, value) => MapEntry(key, value.toIso8601String()),
         ),
       ),
-    );
-  }
-
-  /// Get the council notices the user has dismissed, keyed by
-  /// [CouncilNotices.key], from shared preferences.
-  static Set<String> getDismissedNotices() {
-    return _sharedPreferences?.getStringList(_dismissedNoticesKey)?.toSet() ??
-        {};
-  }
-
-  /// Set the council notices the user has dismissed in shared preferences.
-  static Future<void> setDismissedNotices(Set<String> dismissedNotices) async {
-    await _sharedPreferences?.setStringList(
-      _dismissedNoticesKey,
-      dismissedNotices.toList(),
     );
   }
 }

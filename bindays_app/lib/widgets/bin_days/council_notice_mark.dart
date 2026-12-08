@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 // Internal Imports
 import 'package:bindays_app/widgets/bin_days/council_notice_sheet.dart';
 
-/// Marks a bin day that a council notice covers. Tapping it shows the notice,
-/// even if its banner has been dismissed.
+/// Marks a bin day that a council notice covers. Tapping it shows the
+/// notice.
 class CouncilNoticeMark extends StatelessWidget {
   final String councilName;
   final Notice notice;

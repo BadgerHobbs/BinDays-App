@@ -7,12 +7,10 @@ import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/widgets/bin_days/council_notice_sheet.dart';
 
 /// Shows the start of a notice [councilName] publishes about its collections.
-/// Tapping it, or its View button, shows the whole notice, where it can be
-/// dismissed, so a stray tap can't dismiss it.
+/// Tapping it, or its View button, shows the whole notice.
 class CouncilNoticeBanner extends StatelessWidget {
   final String councilName;
   final Notice notice;
-  final VoidCallback onDismiss;
 
   /// Lines of notice text shown in the banner.
   static const int _maxLines = 2;
@@ -21,12 +19,11 @@ class CouncilNoticeBanner extends StatelessWidget {
     super.key,
     required this.councilName,
     required this.notice,
-    required this.onDismiss,
   });
 
-  /// Shows the whole notice, where it can be dismissed.
+  /// Shows the whole notice.
   void _showNotice(BuildContext context) {
-    showCouncilNoticeSheet(context, councilName, notice, onDismiss: onDismiss);
+    showCouncilNoticeSheet(context, councilName, notice);
   }
 
   @override

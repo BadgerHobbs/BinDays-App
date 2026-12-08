@@ -422,7 +422,10 @@ class NotificationsManager {
           key: key,
           dateTime: dateTime,
           title: CouncilNotices.headsUpTitle(location.councilName),
-          body: CouncilNotices.headsUpText(notice, location.name),
+          body: CouncilNotices.headsUpText(
+            location.councilName,
+            location.name,
+          ),
           payload: '$_noticePayloadPrefix$key',
         ));
       }

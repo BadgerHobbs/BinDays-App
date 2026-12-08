@@ -7,9 +7,6 @@ class CouncilNotices {
   /// How long before a notice's first date its heads-up is sent.
   static const Duration headsUpBefore = Duration(days: 7);
 
-  /// Longest notice text a heads-up shows before it is cut short.
-  static const int _maxHeadsUpTextLength = 300;
-
   /// Gets the calendar day of [dateTime], ignoring its time and time zone.
   static DateTime _day(DateTime dateTime) =>
       DateTime(dateTime.year, dateTime.month, dateTime.day);
@@ -54,21 +51,15 @@ class CouncilNotices {
   /// heads-up show it.
   static String headsUpTitle(String councilName) => "$councilName Notice";
 
-  /// Gets the body of the heads-up for [notice] at [locationName], cut short
-  /// so it fits a notification.
-  static String headsUpText(Notice notice, String locationName) {
-    final text = notice.text.replaceAll(RegExp(r'\s*\n\s*'), ' ').trim();
-    if (text.length <= _maxHeadsUpTextLength) {
-      return "For $locationName: $text";
-    }
-
-    final lastSpace = text.lastIndexOf(' ', _maxHeadsUpTextLength);
-    final cut = lastSpace > 0 ? lastSpace : _maxHeadsUpTextLength;
-    return "For $locationName: ${text.substring(0, cut)}…";
+  /// Gets the body of the heads-up for a notice from [councilName] about
+  /// [locationName]. It doesn't quote the notice, which is shown in the app.
+  static String headsUpText(String councilName, String locationName) {
+    return "$councilName has a notice about collections at $locationName. "
+        "Tap to read it.";
   }
 
   /// Gets the key that identifies [notice] at the location [locationId], so
-  /// its heads-up is only sent once and it stays dismissed.
+  /// its heads-up is only sent once.
   static String key(String locationId, Notice notice) {
     return '$locationId|${notice.url}|${notice.until.toIso8601String()}';
   }

@@ -16,25 +16,19 @@ class BinDaysFound extends StatelessWidget {
   final DateTime _lastRefresh;
   final String _councilName;
   final List<Notice> _notices;
-  final List<Notice> _bannerNotices;
-  final void Function(Notice notice) _onDismissNotice;
 
-  /// Shows [binDays], marking those [notices] cover, with a banner for each
-  /// of [bannerNotices] (the notices not dismissed with [onDismissNotice]).
+  /// Shows [binDays] with a banner for each of [notices], marking the days
+  /// they cover.
   const BinDaysFound({
     super.key,
     required List<BinDay> binDays,
     required DateTime lastRefresh,
     required String councilName,
     List<Notice> notices = const [],
-    List<Notice> bannerNotices = const [],
-    required void Function(Notice notice) onDismissNotice,
   }) : _lastRefresh = lastRefresh,
        _binDays = binDays,
        _councilName = councilName,
-       _notices = notices,
-       _bannerNotices = bannerNotices,
-       _onDismissNotice = onDismissNotice;
+       _notices = notices;
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +37,8 @@ class BinDaysFound extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final notice in _bannerNotices) ...[
-            CouncilNoticeBanner(
-              councilName: _councilName,
-              notice: notice,
-              onDismiss: () => _onDismissNotice(notice),
-            ),
+          for (final notice in _notices) ...[
+            CouncilNoticeBanner(councilName: _councilName, notice: notice),
             const SizedBox(height: 25),
           ],
           BinDayHeader(binDay: _binDays.first),
