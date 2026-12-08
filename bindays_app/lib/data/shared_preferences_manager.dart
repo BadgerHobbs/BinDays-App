@@ -28,6 +28,7 @@ class SharedPreferencesManager {
   static const _showBinTypeIconsKey = 'showBinTypeIcons';
   static const _groupByBinKey = 'groupByBin';
   static const _noticeFirstSeenKey = 'noticeFirstSeen';
+  static const _hiddenNoticesKey = 'hiddenNotices';
 
   static Future<void> loadSharedPreferences() async {
     if (_sharedPreferences != null) return;
@@ -293,6 +294,20 @@ class SharedPreferencesManager {
           (key, value) => MapEntry(key, value.toIso8601String()),
         ),
       ),
+    );
+  }
+
+  /// Get the council notices the user has hidden, keyed by
+  /// [CouncilNotices.key], from shared preferences.
+  static Set<String> getHiddenNotices() {
+    return _sharedPreferences?.getStringList(_hiddenNoticesKey)?.toSet() ?? {};
+  }
+
+  /// Set the council notices the user has hidden in shared preferences.
+  static Future<void> setHiddenNotices(Set<String> hiddenNotices) async {
+    await _sharedPreferences?.setStringList(
+      _hiddenNoticesKey,
+      hiddenNotices.toList(),
     );
   }
 }

@@ -9,13 +9,13 @@ import 'package:bindays_app/data/location_refresh_service.dart';
 import 'package:bindays_app/data/notifications_manager.dart';
 import 'package:bindays_app/data/models/saved_location.dart';
 import 'package:bindays_app/data/shared_preferences_manager.dart';
+import 'package:bindays_app/misc/navigators.dart';
 import 'package:bindays_app/notifiers/global_notifiers.dart';
 import 'package:bindays_app/pages/safe_base_page.dart';
 import 'package:bindays_app/widgets/bin_days/bin_days_found.dart';
 import 'package:bindays_app/widgets/bin_days/bin_days_not_found.dart';
 import 'package:bindays_app/widgets/bin_days/collector_outdated_body.dart';
 import 'package:bindays_app/widgets/bin_days/collector_unsupported_body.dart';
-import 'package:bindays_app/widgets/bin_days/council_notice_sheet.dart';
 import 'package:bindays_app/extensions/date_time_extension.dart';
 
 /// A single swipeable page showing the bin days for one saved location, with
@@ -143,8 +143,8 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
     }
   }
 
-  /// Shows the council notice a tapped heads-up asks for, if it is one of
-  /// this location's notices.
+  /// Opens the council notices page at the notice a tapped heads-up asks
+  /// for, if it is one of this location's notices.
   void _showPendingNotice() {
     final key = NotificationsManager.pendingNoticeKey;
     final location = _location;
@@ -159,7 +159,11 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
 
     for (final notice in location.notices) {
       if (CouncilNotices.key(location.id, notice) == key) {
-        showCouncilNoticeSheet(context, location.collector.name, notice);
+        navigateToCouncilNoticesPage(
+          context,
+          locationId: location.id,
+          noticeKey: key,
+        );
         return;
       }
     }
@@ -180,13 +184,14 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
     final binDaysFound =
         binDays != null && binDays.isNotEmpty && lastRefresh != null;
 
-
     return binDaysFound
         ? BinDaysFound(
           binDays: binDays,
           lastRefresh: lastRefresh,
+          locationId: location.id,
           councilName: location.collector.name,
-          notices: CouncilNotices.current(location.notices, DateTime.now()),
+          notices: globalStateNotifier.shownNotices(location),
+          hiddenNoticeCount: globalStateNotifier.hiddenNotices(location).length,
         )
         : const BinDaysNotFound();
   }

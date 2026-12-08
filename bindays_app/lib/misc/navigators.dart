@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 // Internal Imports
 import 'package:bindays_app/misc/issue_type.dart';
 import 'package:bindays_app/pages/bin_days_page.dart';
+import 'package:bindays_app/pages/council_notices_page.dart';
 import 'package:bindays_app/pages/report_issue_page.dart';
 import 'package:bindays_app/pages/troubleshooting_page.dart';
 import 'package:bindays_app/pages/setup/addresses/addresses_not_found_page.dart';
@@ -172,6 +173,19 @@ void navigateToReportIssuePage(
       issueType: issueType,
       councilWebsiteWorking: councilWebsiteWorking,
     ),
+  );
+}
+
+/// Navigate to CouncilNoticesPage for the location [locationId], scrolled
+/// to the notice [noticeKey] if one is given.
+void navigateToCouncilNoticesPage(
+  BuildContext context, {
+  required String locationId,
+  String? noticeKey,
+}) {
+  _navigateToPage(
+    context,
+    CouncilNoticesPage(locationId: locationId, noticeKey: noticeKey),
   );
 }
 

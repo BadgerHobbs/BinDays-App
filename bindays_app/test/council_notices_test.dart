@@ -33,6 +33,47 @@ void main() {
     });
   });
 
+  group('shown and hidden', () {
+    test('splits current notices by whether their key is hidden', () {
+      final hiddenNotice = _notice(text: 'Garden waste stops for Christmas.');
+      final shownNotice = _notice(text: 'Collections are a day later.');
+      final endedNotice = _notice(until: '2026-12-01');
+      final notices = [hiddenNotice, shownNotice, endedNotice];
+      final hiddenKeys = {CouncilNotices.key('home', hiddenNotice)};
+      final now = DateTime(2026, 12, 8);
+
+      expect(CouncilNotices.shown('home', notices, hiddenKeys, now), [
+        shownNotice,
+      ]);
+      expect(CouncilNotices.hidden('home', notices, hiddenKeys, now), [
+        hiddenNotice,
+      ]);
+    });
+
+    test('hides a notice only at the location it was hidden at', () {
+      final notice = _notice();
+      final hiddenKeys = {CouncilNotices.key('home', notice)};
+      final now = DateTime(2026, 12, 8);
+
+      expect(CouncilNotices.shown('work', [notice], hiddenKeys, now), [
+        notice,
+      ]);
+    });
+  });
+
+  group('bannerText', () {
+    test('counts the notices', () {
+      expect(
+        CouncilNotices.bannerText('Rochford District Council', 1),
+        'Rochford District Council has a notice',
+      );
+      expect(
+        CouncilNotices.bannerText('South Ayrshire Council', 2),
+        'South Ayrshire Council has 2 notices',
+      );
+    });
+  });
+
   group('coversDate', () {
     test('covers the days from the first date to the last date', () {
       final notices = [_notice(from: '2026-12-25')];

@@ -11,13 +11,13 @@ import 'package:bindays_app/widgets/bin_days/bin_group_list_item.dart';
 class BinGroups extends StatelessWidget {
   final List<BinDay> binDays;
   final List<Notice> notices;
-  final String councilName;
+  final String locationId;
 
   const BinGroups({
     super.key,
     required this.binDays,
     this.notices = const [],
-    this.councilName = '',
+    this.locationId = '',
   });
 
   @override
@@ -34,7 +34,7 @@ class BinGroups extends StatelessWidget {
                     notices,
                     binGroup.nextDate,
                   ),
-                  councilName: councilName,
+                  locationId: locationId,
                 ),
               )
               .toList(),

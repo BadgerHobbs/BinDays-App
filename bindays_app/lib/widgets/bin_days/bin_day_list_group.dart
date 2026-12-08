@@ -14,14 +14,14 @@ class BinDayListGroup extends StatelessWidget {
   /// The council notice that covers this bin day, if any.
   final Notice? notice;
 
-  /// The name of the council the notice is from.
-  final String councilName;
+  /// The id of the location the notice is for.
+  final String locationId;
 
   const BinDayListGroup({
     super.key,
     required this.binDay,
     this.notice,
-    this.councilName = '',
+    this.locationId = '',
   });
 
   @override
@@ -50,7 +50,7 @@ class BinDayListGroup extends StatelessWidget {
         if (notice != null)
           Align(
             alignment: Alignment.centerLeft,
-            child: CouncilNoticeMark(councilName: councilName, notice: notice!),
+            child: CouncilNoticeMark(locationId: locationId, notice: notice!),
           ),
         Column(
           children: binDay.bins.map((bin) => BinDayListItem(bin: bin)).toList(),

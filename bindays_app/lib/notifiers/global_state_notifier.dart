@@ -6,6 +6,7 @@ import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/data/notifications_manager.dart';
 import 'package:bindays_app/data/models/bin_collection_notification.dart';
 import 'package:bindays_app/data/models/saved_location.dart';
@@ -20,6 +21,7 @@ class GlobalStateNotifier extends ChangeNotifier {
   bool? _darkMode;
   bool? _showBinTypeIcons;
   bool? _groupByBin;
+  Set<String> _hiddenNotices = {};
 
   /// Reload all state from shared preferences.
   void reload() {
@@ -28,6 +30,7 @@ class GlobalStateNotifier extends ChangeNotifier {
     _reloadDarkMode();
     _reloadShowBinTypeIcons();
     _reloadGroupByBin();
+    _reloadHiddenNotices();
   }
 
   /// Notify listeners and reschedule notifications.
@@ -273,5 +276,53 @@ class GlobalStateNotifier extends ChangeNotifier {
     _groupByBin = groupByBin;
     await SharedPreferencesManager.setGroupByBin(groupByBin);
     notifyListeners();
+  }
+
+  /// Reload the hidden council notices from shared preferences.
+  void _reloadHiddenNotices() {
+    _hiddenNotices = SharedPreferencesManager.getHiddenNotices();
+    notifyListeners();
+  }
+
+  /// Get the current council notices at [location] the user hasn't hidden.
+  List<Notice> shownNotices(SavedLocation location) {
+    return CouncilNotices.shown(
+      location.id,
+      location.notices,
+      _hiddenNotices,
+      DateTime.now(),
+    );
+  }
+
+  /// Get the current council notices at [location] the user has hidden.
+  List<Notice> hiddenNotices(SavedLocation location) {
+    return CouncilNotices.hidden(
+      location.id,
+      location.notices,
+      _hiddenNotices,
+      DateTime.now(),
+    );
+  }
+
+  /// Hides [notice] at the location [locationId], or shows it again when
+  /// [hidden] is false, forgetting hidden notices that have ended.
+  Future<void> setNoticeHidden(
+    String locationId,
+    Notice notice,
+    bool hidden,
+  ) async {
+    final key = CouncilNotices.key(locationId, notice);
+    final now = DateTime.now();
+    _hiddenNotices = {..._hiddenNotices}
+      ..removeWhere(
+        (hiddenKey) => CouncilNotices.hasKeyEnded(hiddenKey, now),
+      );
+    if (hidden) {
+      _hiddenNotices.add(key);
+    } else {
+      _hiddenNotices.remove(key);
+    }
+    await SharedPreferencesManager.setHiddenNotices(_hiddenNotices);
+    _notifyListenersAndRescheduleNotifications();
   }
 }

@@ -20,6 +20,32 @@ class CouncilNotices {
         .toList();
   }
 
+  /// Gets the [notices] at the location [locationId] still current on [now]
+  /// whose [key] isn't in [hiddenKeys].
+  static List<Notice> shown(
+    String locationId,
+    List<Notice> notices,
+    Set<String> hiddenKeys,
+    DateTime now,
+  ) {
+    return current(notices, now)
+        .where((notice) => !hiddenKeys.contains(key(locationId, notice)))
+        .toList();
+  }
+
+  /// Gets the [notices] at the location [locationId] still current on [now]
+  /// whose [key] is in [hiddenKeys].
+  static List<Notice> hidden(
+    String locationId,
+    List<Notice> notices,
+    Set<String> hiddenKeys,
+    DateTime now,
+  ) {
+    return current(notices, now)
+        .where((notice) => hiddenKeys.contains(key(locationId, notice)))
+        .toList();
+  }
+
   /// Gets the first of [notices] that covers [date], or null if none does.
   /// Only notices with a first date cover a day, because without one the
   /// council hasn't said which collections it affects.
@@ -47,8 +73,16 @@ class CouncilNotices {
         "Open BinDays to read it.";
   }
 
-  /// Gets the title of a notice from [councilName], as its banner and
-  /// heads-up show it.
+  /// Gets the line on the bin days screen saying [councilName] has [count]
+  /// notices.
+  static String bannerText(String councilName, int count) {
+    return count == 1
+        ? "$councilName has a notice"
+        : "$councilName has $count notices";
+  }
+
+  /// Gets the title of a notice from [councilName], as its page and heads-up
+  /// show it.
   static String headsUpTitle(String councilName) => "$councilName Notice";
 
   /// Gets the body of the heads-up for a notice from [councilName] about
@@ -59,9 +93,22 @@ class CouncilNotices {
   }
 
   /// Gets the key that identifies [notice] at the location [locationId], so
-  /// its heads-up is only sent once.
+  /// its heads-up is only sent once and hiding it hides only it. It includes
+  /// a hash of the text because one council page can carry several notices
+  /// with the same dates, so a notice the council rewrites counts as new.
   static String key(String locationId, Notice notice) {
-    return '$locationId|${notice.url}|${notice.until.toIso8601String()}';
+    return '$locationId|${notice.url}|${_textHash(notice.text)}|'
+        '${notice.until.toIso8601String()}';
+  }
+
+  /// Gets a hash of [text] that stays the same between app runs, unlike
+  /// [String.hashCode].
+  static int _textHash(String text) {
+    var hash = 0;
+    for (final unit in text.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7FFFFFFF;
+    }
+    return hash;
   }
 
   /// Gets whether the notice a [key] identifies ended before [now].

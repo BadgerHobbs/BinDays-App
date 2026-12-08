@@ -499,7 +499,7 @@ class NotificationsManager {
             name: location.displayName,
             councilName: location.collector.name,
             binDays: location.binDays ?? <BinDay>[],
-            notices: location.notices,
+            notices: globalStateNotifier.shownNotices(location),
           ),
         )
         .toList();

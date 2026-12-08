@@ -1,42 +1,30 @@
 // External Imports
-import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 
 // Internal Imports
 import 'package:bindays_app/data/council_notices.dart';
-import 'package:bindays_app/widgets/bin_days/council_notice_sheet.dart';
+import 'package:bindays_app/misc/navigators.dart';
 
-/// Shows the start of a notice [councilName] publishes about its collections.
-/// Tapping it, or its View button, shows the whole notice.
+/// A one-line banner saying the council has notices about its collections at
+/// the location [locationId]. Tapping it opens the council notices page.
 class CouncilNoticeBanner extends StatelessWidget {
+  final String locationId;
   final String councilName;
-  final Notice notice;
 
-  /// Lines of notice text shown in the banner.
-  static const int _maxLines = 2;
+  /// How many notices the user hasn't hidden.
+  final int count;
 
   const CouncilNoticeBanner({
     super.key,
+    required this.locationId,
     required this.councilName,
-    required this.notice,
+    required this.count,
   });
-
-  /// Shows the whole notice.
-  void _showNotice(BuildContext context) {
-    showCouncilNoticeSheet(context, councilName, notice);
-  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final buttonStyle = TextButton.styleFrom(
-      foregroundColor: colorScheme.primary,
-      minimumSize: const Size(0, 32),
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      visualDensity: VisualDensity.compact,
-    );
 
     return SizedBox(
       width: double.infinity,
@@ -45,56 +33,31 @@ class CouncilNoticeBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => _showNotice(context),
+          onTap: () =>
+              navigateToCouncilNoticesPage(context, locationId: locationId),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 4, 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Row(
+              spacing: 8,
               children: [
-                Row(
-                  spacing: 8,
-                  children: [
-                    Icon(
-                      Icons.campaign_outlined,
-                      color: colorScheme.primary,
-                      size: 20,
-                    ),
-                    Expanded(
-                      child: Text(
-                        CouncilNotices.headsUpTitle(councilName),
-                        style: TextStyle(
-                          fontSize: theme.textTheme.bodyMedium!.fontSize,
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
+                Icon(
+                  Icons.campaign_outlined,
+                  color: colorScheme.primary,
+                  size: 20,
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                Expanded(
                   child: Text(
-                    notice.text,
-                    maxLines: _maxLines,
+                    CouncilNotices.bannerText(councilName, count),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: theme.textTheme.bodySmall!.fontSize,
+                      fontSize: theme.textTheme.bodyMedium!.fontSize,
+                      fontWeight: FontWeight.bold,
                       color: colorScheme.onSurface,
                     ),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    style: buttonStyle,
-                    onPressed: () => _showNotice(context),
-                    child: const Text(
-                      "View",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
+                Icon(Icons.chevron_right, color: colorScheme.primary),
               ],
             ),
           ),
