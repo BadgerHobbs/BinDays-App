@@ -2,7 +2,6 @@
 import 'dart:math';
 import 'package:bindays_client/models/bin_day.dart';
 import 'package:bindays_client/models/notice.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
@@ -50,8 +49,9 @@ class NotificationsManager {
   static const String _noticePayloadPrefix = 'notice:';
 
   /// The [CouncilNotices.key] of the notice a tapped heads-up asks to show.
-  /// The bin days screen for the notice's address shows it, then clears this.
-  static final ValueNotifier<String?> pendingNoticeKey = ValueNotifier(null);
+  /// The bin days screen for the notice's address shows it when it is built,
+  /// then clears this.
+  static String? pendingNoticeKey;
 
   /// Token for the currently active scheduling operation. Cancelled when
   /// a new scheduling call supersedes it.
@@ -105,19 +105,27 @@ class NotificationsManager {
   /// associated address (carried in the payload) and shows the bin days
   /// screen for it, with the council notice a heads-up is about.
   static void _onNotificationTap(NotificationResponse response) {
-    _openLocation(_takeLocationId(response.payload));
+    final payload = response.payload;
+    _openLocation(_getLocationId(payload));
+
+    // Set after navigating, so the rebuilt bin days screen shows the notice.
+    pendingNoticeKey = _getNoticeKey(payload);
   }
 
-  /// Gets the address id from a notification [payload]. For a heads-up, it
-  /// also sets [pendingNoticeKey] so its notice is shown.
-  static String? _takeLocationId(String? payload) {
+  /// Gets the [CouncilNotices.key] of the notice a heads-up [payload] is
+  /// about, or null if it isn't a heads-up.
+  static String? _getNoticeKey(String? payload) {
     if (payload == null || !payload.startsWith(_noticePayloadPrefix)) {
-      return payload;
+      return null;
     }
 
-    final key = payload.substring(_noticePayloadPrefix.length);
-    pendingNoticeKey.value = key;
-    return key.substring(0, key.indexOf('|'));
+    return payload.substring(_noticePayloadPrefix.length);
+  }
+
+  /// Gets the address id from a notification [payload].
+  static String? _getLocationId(String? payload) {
+    final key = _getNoticeKey(payload);
+    return key == null ? payload : key.substring(0, key.indexOf('|'));
   }
 
   /// Selects the location [locationId] (if it exists) and navigates to the
@@ -145,11 +153,11 @@ class NotificationsManager {
             .getNotificationAppLaunchDetails();
     if (!(details?.didNotificationLaunchApp ?? false)) return;
 
-    final locationId = _takeLocationId(
-      details!.notificationResponse?.payload,
-    );
+    final payload = details!.notificationResponse?.payload;
+    final locationId = _getLocationId(payload);
     if (locationId == null || locationId.isEmpty) return;
 
+    pendingNoticeKey = _getNoticeKey(payload);
     await SharedPreferencesManager.setSelectedLocationId(locationId);
   }
 

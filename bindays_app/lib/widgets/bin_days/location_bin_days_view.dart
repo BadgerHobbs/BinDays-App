@@ -63,13 +63,11 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
       _showPendingNotice();
     });
     globalStateNotifier.addListener(_onStateChanged);
-    NotificationsManager.pendingNoticeKey.addListener(_showPendingNotice);
   }
 
   @override
   void dispose() {
     globalStateNotifier.removeListener(_onStateChanged);
-    NotificationsManager.pendingNoticeKey.removeListener(_showPendingNotice);
     super.dispose();
   }
 
@@ -149,7 +147,7 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
   /// Shows the council notice a tapped heads-up asks for, if it is one of
   /// this location's notices.
   void _showPendingNotice() {
-    final key = NotificationsManager.pendingNoticeKey.value;
+    final key = NotificationsManager.pendingNoticeKey;
     final location = _location;
     if (!mounted ||
         key == null ||
@@ -158,7 +156,7 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
       return;
     }
 
-    NotificationsManager.pendingNoticeKey.value = null;
+    NotificationsManager.pendingNoticeKey = null;
 
     for (final notice in location.notices) {
       if (CouncilNotices.key(location.id, notice) == key) {
