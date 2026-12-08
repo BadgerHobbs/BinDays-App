@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/data/location_refresh_service.dart';
+import 'package:bindays_app/data/notifications_manager.dart';
 import 'package:bindays_app/data/models/saved_location.dart';
 import 'package:bindays_app/data/shared_preferences_manager.dart';
+import 'package:bindays_app/misc/navigators.dart';
 import 'package:bindays_app/notifiers/global_notifiers.dart';
 import 'package:bindays_app/pages/safe_base_page.dart';
 import 'package:bindays_app/widgets/bin_days/bin_days_found.dart';
@@ -56,6 +59,7 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
         status == LocationStatus.ok && (binDays == null || binDays.isEmpty);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeRefresh();
+      _showPendingNotice();
     });
     globalStateNotifier.addListener(_onStateChanged);
   }
@@ -139,6 +143,31 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
     }
   }
 
+  /// Opens the council notices page at the notice a tapped heads-up asks
+  /// for, if it is one of this location's notices.
+  void _showPendingNotice() {
+    final key = NotificationsManager.pendingNoticeKey;
+    final location = _location;
+    if (!mounted ||
+        key == null ||
+        location == null ||
+        !key.startsWith('${location.id}|')) {
+      return;
+    }
+
+    NotificationsManager.pendingNoticeKey = null;
+
+    for (final notice in location.notices) {
+      if (CouncilNotices.headsUpKey(location.id, notice) == key) {
+        navigateToCouncilNoticesPage(
+          context,
+          noticeKey: CouncilNotices.key(notice),
+        );
+        return;
+      }
+    }
+  }
+
   Widget _buildContent(SavedLocation location) {
     if (location.status == LocationStatus.outdated) {
       return CollectorOutdatedBody(location: location);
@@ -155,7 +184,12 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
         binDays != null && binDays.isNotEmpty && lastRefresh != null;
 
     return binDaysFound
-        ? BinDaysFound(binDays: binDays, lastRefresh: lastRefresh)
+        ? BinDaysFound(
+          binDays: binDays,
+          lastRefresh: lastRefresh,
+          councilName: location.collector.name,
+          notices: globalStateNotifier.shownNotices(location),
+        )
         : const BinDaysNotFound();
   }
 

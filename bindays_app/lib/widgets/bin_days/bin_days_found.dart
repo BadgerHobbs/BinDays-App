@@ -1,5 +1,6 @@
 // External Imports
 import 'package:bindays_client/models/bin_day.dart';
+import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -8,17 +9,26 @@ import 'package:bindays_app/notifiers/global_notifiers.dart';
 import 'package:bindays_app/widgets/bin_days/bin_day_groups.dart';
 import 'package:bindays_app/widgets/bin_days/bin_day_header.dart';
 import 'package:bindays_app/widgets/bin_days/bin_groups.dart';
+import 'package:bindays_app/widgets/bin_days/council_notice_banner.dart';
 
 class BinDaysFound extends StatelessWidget {
   final List<BinDay> _binDays;
   final DateTime _lastRefresh;
+  final String _councilName;
+  final List<Notice> _notices;
 
+  /// Shows [binDays] with a banner for the council's [notices], marking the
+  /// days they cover.
   const BinDaysFound({
     super.key,
     required List<BinDay> binDays,
     required DateTime lastRefresh,
+    required String councilName,
+    List<Notice> notices = const [],
   }) : _lastRefresh = lastRefresh,
-       _binDays = binDays;
+       _binDays = binDays,
+       _councilName = councilName,
+       _notices = notices;
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +37,21 @@ class BinDaysFound extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (_notices.isNotEmpty) ...[
+            CouncilNoticeBanner(
+              councilName: _councilName,
+              count: _notices.length,
+            ),
+            const SizedBox(height: 25),
+          ],
           BinDayHeader(binDay: _binDays.first),
           const SizedBox(height: 25),
           globalStateNotifier.groupByBin
-              ? BinGroups(binDays: _binDays)
-              : BinDayGroups(binDays: _binDays),
+              ? BinGroups(
+                binDays: _binDays,
+                notices: _notices,
+              )
+              : BinDayGroups(binDays: _binDays, notices: _notices),
           const SizedBox(height: 25),
           Text(
             "Refreshed on ${DateFormat("dd/MM/yyyy").format(_lastRefresh)} at ${DateFormat("HH:mm").format(_lastRefresh)}",

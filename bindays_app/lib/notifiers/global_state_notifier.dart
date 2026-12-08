@@ -2,9 +2,11 @@
 import 'package:bindays_client/models/address.dart';
 import 'package:bindays_client/models/bin_day.dart';
 import 'package:bindays_client/models/collector.dart';
+import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/data/notifications_manager.dart';
 import 'package:bindays_app/data/models/bin_collection_notification.dart';
 import 'package:bindays_app/data/models/saved_location.dart';
@@ -19,6 +21,7 @@ class GlobalStateNotifier extends ChangeNotifier {
   bool? _darkMode;
   bool? _showBinTypeIcons;
   bool? _groupByBin;
+  Set<String> _hiddenNotices = {};
 
   /// Reload all state from shared preferences.
   void reload() {
@@ -27,6 +30,7 @@ class GlobalStateNotifier extends ChangeNotifier {
     _reloadDarkMode();
     _reloadShowBinTypeIcons();
     _reloadGroupByBin();
+    _reloadHiddenNotices();
   }
 
   /// Notify listeners and reschedule notifications.
@@ -147,6 +151,7 @@ class GlobalStateNotifier extends ChangeNotifier {
       location.collector = collector;
       location.address = address;
       location.binDays = [];
+      location.notices = const [];
       location.lastRefresh = null;
       location.status = LocationStatus.ok;
     });
@@ -155,18 +160,20 @@ class GlobalStateNotifier extends ChangeNotifier {
 
   /// Apply the outcome of a refresh to a location in a single write.
   ///
-  /// Updates whichever of [binDays], [lastRefresh] and [status] are provided,
-  /// then persists the locations list once. Does not reschedule notifications;
-  /// callers reschedule once via [rescheduleNotifications] after a batch of
-  /// refreshes so notifications aren't rebuilt repeatedly.
+  /// Updates whichever of [binDays], [notices], [lastRefresh] and [status] are
+  /// provided, then persists the locations list once. Does not reschedule
+  /// notifications; callers reschedule once via [rescheduleNotifications]
+  /// after a batch of refreshes so notifications aren't rebuilt repeatedly.
   Future<void> applyRefreshResult(
     String id, {
     List<BinDay>? binDays,
+    List<Notice>? notices,
     DateTime? lastRefresh,
     LocationStatus? status,
   }) async {
     _updateLocationInPlace(id, (location) {
       if (binDays != null) location.binDays = binDays;
+      if (notices != null) location.notices = notices;
       if (lastRefresh != null) location.lastRefresh = lastRefresh;
       if (status != null) location.status = status;
     });
@@ -269,5 +276,58 @@ class GlobalStateNotifier extends ChangeNotifier {
     _groupByBin = groupByBin;
     await SharedPreferencesManager.setGroupByBin(groupByBin);
     notifyListeners();
+  }
+
+  /// Reload the hidden council notices from shared preferences.
+  void _reloadHiddenNotices() {
+    _hiddenNotices = SharedPreferencesManager.getHiddenNotices();
+    notifyListeners();
+  }
+
+  /// Get the current council notices at [location] the user hasn't hidden.
+  List<Notice> shownNotices(SavedLocation location) {
+    return CouncilNotices.shown(
+      location.notices,
+      _hiddenNotices,
+      DateTime.now(),
+    );
+  }
+
+  /// Get the current council notices at every saved location, once each,
+  /// that the user hasn't hidden.
+  List<CouncilNotice> get allShownNotices => CouncilNotices.unique([
+    for (final location in _locations)
+      for (final notice in shownNotices(location))
+        (councilName: location.collector.name, notice: notice),
+  ]);
+
+  /// Get the current council notices at every saved location, once each,
+  /// that the user has hidden.
+  List<CouncilNotice> get allHiddenNotices => CouncilNotices.unique([
+    for (final location in _locations)
+      for (final notice in CouncilNotices.hidden(
+        location.notices,
+        _hiddenNotices,
+        DateTime.now(),
+      ))
+        (councilName: location.collector.name, notice: notice),
+  ]);
+
+  /// Hides [notice] at every saved location, or shows it again when [hidden]
+  /// is false, forgetting hidden notices that have ended.
+  Future<void> setNoticeHidden(Notice notice, bool hidden) async {
+    final key = CouncilNotices.key(notice);
+    final now = DateTime.now();
+    _hiddenNotices = {..._hiddenNotices}
+      ..removeWhere(
+        (hiddenKey) => CouncilNotices.hasKeyEnded(hiddenKey, now),
+      );
+    if (hidden) {
+      _hiddenNotices.add(key);
+    } else {
+      _hiddenNotices.remove(key);
+    }
+    await SharedPreferencesManager.setHiddenNotices(_hiddenNotices);
+    _notifyListenersAndRescheduleNotifications();
   }
 }

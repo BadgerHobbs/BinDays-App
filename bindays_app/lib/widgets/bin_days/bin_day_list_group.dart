@@ -1,15 +1,24 @@
 // External Imports
 import 'package:bindays_client/models/bin_day.dart';
+import 'package:bindays_client/models/notice.dart';
 import 'package:flutter/material.dart';
 
 // Internal Imports
 import 'package:bindays_app/extensions/date_time_extension.dart';
 import 'package:bindays_app/widgets/bin_days/bin_day_list_item.dart';
+import 'package:bindays_app/widgets/bin_days/council_notice_mark.dart';
 
 class BinDayListGroup extends StatelessWidget {
   final BinDay binDay;
 
-  const BinDayListGroup({super.key, required this.binDay});
+  /// The council notice that covers this bin day, if any.
+  final Notice? notice;
+
+  const BinDayListGroup({
+    super.key,
+    required this.binDay,
+    this.notice,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +43,11 @@ class BinDayListGroup extends StatelessWidget {
             ),
           ],
         ),
+        if (notice != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: CouncilNoticeMark(notice: notice!),
+          ),
         Column(
           children: binDay.bins.map((bin) => BinDayListItem(bin: bin)).toList(),
         ),

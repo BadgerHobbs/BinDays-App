@@ -47,6 +47,16 @@ class _SettingsPageState extends State<SettingsPage> {
     return "mailto:contact@bindays.app?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}";
   }
 
+  /// Gets how many council notices the user hasn't read yet.
+  String _getUnreadNoticesText() {
+    final count = globalStateNotifier.allShownNotices.length;
+    return switch (count) {
+      0 => "You have none to read.",
+      1 => "You have 1 to read.",
+      _ => "You have $count to read.",
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -72,6 +82,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 'schedule applies to all of your saved addresses.',
               ),
               onTap: () => navigateToNotificationsPage(context),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Council Notices'),
+              subtitle: Text(
+                'Read what your councils say about collection changes, such '
+                'as at Christmas. ${_getUnreadNoticesText()}',
+              ),
+              onTap: () => navigateToCouncilNoticesPage(context),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

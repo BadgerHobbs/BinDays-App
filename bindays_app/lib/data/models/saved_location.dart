@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:bindays_client/models/address.dart';
 import 'package:bindays_client/models/bin_day.dart';
 import 'package:bindays_client/models/collector.dart';
+import 'package:bindays_client/models/notice.dart';
 
 // Internal Imports
 import 'package:bindays_app/extensions/address_extension.dart';
@@ -33,6 +34,10 @@ class SavedLocation {
   /// Cached bin days for this location.
   List<BinDay>? binDays;
 
+  /// Cached notices the council publishes about its collections, such as
+  /// Christmas and New Year changes.
+  List<Notice> notices;
+
   /// When this location's bin days were last refreshed.
   DateTime? lastRefresh;
 
@@ -45,6 +50,7 @@ class SavedLocation {
     required this.collector,
     required this.address,
     this.binDays,
+    this.notices = const [],
     this.lastRefresh,
     this.status = LocationStatus.ok,
   }) : id = id ?? _generateId();
@@ -123,6 +129,7 @@ class SavedLocation {
       'collector': collector.toJson(),
       'address': address.toJson(),
       'binDays': binDays?.map((binDay) => binDay.toJson()).toList(),
+      'notices': notices.map((notice) => notice.toJson()).toList(),
       'lastRefresh': lastRefresh?.toIso8601String(),
       'status': status.name,
     };
@@ -131,6 +138,7 @@ class SavedLocation {
   /// Creates a [SavedLocation] from a JSON map.
   factory SavedLocation.fromJson(Map<String, dynamic> json) {
     final binDaysJson = json['binDays'] as List<dynamic>?;
+    final noticesJson = json['notices'] as List<dynamic>?;
     final lastRefreshString = json['lastRefresh'] as String?;
     final statusName = json['status'] as String?;
 
@@ -141,6 +149,11 @@ class SavedLocation {
       address: Address.fromJson(json['address']),
       binDays:
           binDaysJson?.map((binDayJson) => BinDay.fromJson(binDayJson)).toList(),
+      notices:
+          noticesJson
+              ?.map((noticeJson) => Notice.fromJson(noticeJson))
+              .toList() ??
+          const [],
       lastRefresh:
           lastRefreshString != null ? DateTime.parse(lastRefreshString) : null,
       status: LocationStatus.values.firstWhere(

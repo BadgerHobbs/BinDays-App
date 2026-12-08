@@ -1,16 +1,39 @@
 // External Imports
 import 'dart:math';
 import 'package:bindays_client/models/bin_day.dart';
+import 'package:bindays_client/models/notice.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
 // Internal Imports
+import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/data/models/bin_collection_notification.dart';
 import 'package:bindays_app/data/models/cancellation_token.dart';
 import 'package:bindays_app/data/shared_preferences_manager.dart';
 import 'package:bindays_app/misc/navigators.dart';
 import 'package:bindays_app/notifiers/global_notifiers.dart';
+
+/// What notifications are scheduled from for one saved location.
+typedef _LocationSchedule =
+    ({
+      String id,
+      String name,
+      String councilName,
+      List<BinDay> binDays,
+      List<Notice> notices,
+    });
+
+/// A heads-up about a council notice, identified by its
+/// [CouncilNotices.headsUpKey].
+typedef _NoticeHeadsUp =
+    ({
+      String key,
+      DateTime dateTime,
+      String title,
+      String body,
+      String payload,
+    });
 
 /// Manages the scheduling and handling of local notifications.
 class NotificationsManager {
@@ -20,6 +43,15 @@ class NotificationsManager {
   /// iOS limits scheduled notifications to 64. Reserve 1 slot for the
   /// "no more notifications" reminder.
   static const int _maxBinCollectionNotifications = 63;
+
+  /// Prefix of a notification payload that shows a council notice, followed
+  /// by the notice's [CouncilNotices.headsUpKey].
+  static const String _noticePayloadPrefix = 'notice:';
+
+  /// The [CouncilNotices.headsUpKey] of the notice a tapped heads-up asks to
+  /// show. The bin days screen for the notice's address opens it when it is
+  /// built, then clears this.
+  static String? pendingNoticeKey;
 
   /// Token for the currently active scheduling operation. Cancelled when
   /// a new scheduling call supersedes it.
@@ -71,9 +103,29 @@ class NotificationsManager {
 
   /// Handles a notification tap while the app is running: selects the
   /// associated address (carried in the payload) and shows the bin days
-  /// screen for it.
+  /// screen for it, with the council notice a heads-up is about.
   static void _onNotificationTap(NotificationResponse response) {
-    _openLocation(response.payload);
+    final payload = response.payload;
+    _openLocation(_getLocationId(payload));
+
+    // Set after navigating, so the rebuilt bin days screen shows the notice.
+    pendingNoticeKey = _getNoticeKey(payload);
+  }
+
+  /// Gets the [CouncilNotices.headsUpKey] of the notice a heads-up [payload]
+  /// is about, or null if it isn't a heads-up.
+  static String? _getNoticeKey(String? payload) {
+    if (payload == null || !payload.startsWith(_noticePayloadPrefix)) {
+      return null;
+    }
+
+    return payload.substring(_noticePayloadPrefix.length);
+  }
+
+  /// Gets the address id from a notification [payload].
+  static String? _getLocationId(String? payload) {
+    final key = _getNoticeKey(payload);
+    return key == null ? payload : key.substring(0, key.indexOf('|'));
   }
 
   /// Selects the location [locationId] (if it exists) and navigates to the
@@ -102,9 +154,11 @@ class NotificationsManager {
     if (!(details?.didNotificationLaunchApp ?? false)) return;
 
     final payload = details!.notificationResponse?.payload;
-    if (payload == null || payload.isEmpty) return;
+    final locationId = _getLocationId(payload);
+    if (locationId == null || locationId.isEmpty) return;
 
-    await SharedPreferencesManager.setSelectedLocationId(payload);
+    pendingNoticeKey = _getNoticeKey(payload);
+    await SharedPreferencesManager.setSelectedLocationId(locationId);
   }
 
   /// Request device permissions
@@ -132,11 +186,14 @@ class NotificationsManager {
     return hash;
   }
 
-  /// Gets the notification body for the given bin day and notification.
+  /// Gets the notification body for the given bin day and notification,
+  /// mentioning the council's notice when one of [notices] covers the day.
   static String _getNotificationBody(
     BinDay binDay,
     BinCollectionNotification binCollectionNotification,
     String locationName,
+    String councilName,
+    List<Notice> notices,
   ) {
     // Join bin names together by ',' except the last one which is 'and'
     String binsToCollect = binDay.bins
@@ -156,8 +213,15 @@ class NotificationsManager {
 
     final plurality = binDay.bins.length == 1 ? "" : "s";
 
-    return "Collection of your $binsToCollect bin$plurality "
+    final body =
+        "Collection of your $binsToCollect bin$plurality "
         "at $locationName is $timeframe.";
+
+    if (!CouncilNotices.coversDate(notices, binDay.date)) {
+      return body;
+    }
+
+    return "$body ${CouncilNotices.reminderLine(councilName)}";
   }
 
   /// Schedules all bin collection notifications.
@@ -166,7 +230,7 @@ class NotificationsManager {
   /// early and lets the newer call take over.
   static Future<void> _scheduleBinCollectionNotifications(
     List<BinCollectionNotification> binCollectionNotifications,
-    List<({String id, String name, List<BinDay> binDays})> locationBinDays,
+    List<_LocationSchedule> locationBinDays,
     CancellationToken cancellationToken,
   ) async {
     // Cancel only pending (not yet delivered) notifications, preserving
@@ -204,6 +268,8 @@ class NotificationsManager {
             BinCollectionNotification notification,
             String locationId,
             String locationName,
+            String councilName,
+            List<Notice> notices,
           })
         >[];
 
@@ -228,6 +294,8 @@ class NotificationsManager {
               notification: binCollectionNotification,
               locationId: location.id,
               locationName: location.name,
+              councilName: location.councilName,
+              notices: location.notices,
             ));
           }
         }
@@ -237,8 +305,34 @@ class NotificationsManager {
     // Sort by date ascending so earliest notifications are scheduled first
     candidates.sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
-    // Truncate to the iOS limit, reserving 1 slot for the reminder
-    final toSchedule = candidates.take(_maxBinCollectionNotifications).toList();
+    // A heads-up for each current council notice, so users who rarely open
+    // the app still hear about changes the council has published.
+    final headsUps = await _getNoticeHeadsUps(
+      locationBinDays,
+      activeNotifications.first,
+      now,
+    );
+    if (cancellationToken.isCancelled) return;
+
+    // Truncate to the iOS limit, reserving 1 slot for the reminder and one
+    // for each heads-up
+    final toSchedule = candidates
+        .take(_maxBinCollectionNotifications - headsUps.length)
+        .toList();
+
+    for (final headsUp in headsUps) {
+      if (cancellationToken.isCancelled) return;
+
+      await flutterLocalNotificationsPlugin.zonedSchedule(
+        _stableNotificationId('notice:${headsUp.key}'),
+        headsUp.title,
+        headsUp.body,
+        tz.TZDateTime.from(headsUp.dateTime, tz.local),
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: headsUp.payload,
+      );
+    }
 
     for (final candidate in toSchedule) {
       if (cancellationToken.isCancelled) return;
@@ -247,6 +341,8 @@ class NotificationsManager {
         candidate.binDay,
         candidate.notification,
         candidate.locationName,
+        candidate.councilName,
+        candidate.notices,
       );
       final plurality = candidate.binDay.bins.length == 1 ? "" : "s";
 
@@ -290,6 +386,60 @@ class NotificationsManager {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
     }
+  }
+
+  /// Gets the heads-ups still to send for the current council notices of
+  /// every location in [locationBinDays], at the time of [reminder].
+  ///
+  /// Records when each notice was first seen, so a notice that starts soon
+  /// gets one heads-up at the next reminder time rather than one on every
+  /// refresh, and forgets notices once they have ended.
+  static Future<List<_NoticeHeadsUp>> _getNoticeHeadsUps(
+    List<_LocationSchedule> locationBinDays,
+    BinCollectionNotification reminder,
+    DateTime now,
+  ) async {
+    final firstSeen = SharedPreferencesManager.getNoticeFirstSeen();
+    final currentKeys = <String>{};
+    final headsUps = <_NoticeHeadsUp>[];
+
+    for (final location in locationBinDays) {
+      for (final notice in CouncilNotices.current(location.notices, now)) {
+        final key = CouncilNotices.headsUpKey(location.id, notice);
+        currentKeys.add(key);
+
+        final dateTime = CouncilNotices.headsUpTime(
+          notice,
+          firstSeen.putIfAbsent(key, () => now),
+          reminder.time.hour,
+          reminder.time.minute,
+        );
+        if (!dateTime.isAfter(now)) {
+          continue;
+        }
+
+        headsUps.add((
+          key: key,
+          dateTime: dateTime,
+          title: CouncilNotices.headsUpTitle(location.councilName),
+          body: CouncilNotices.headsUpText(
+            location.councilName,
+            location.name,
+          ),
+          payload: '$_noticePayloadPrefix$key',
+        ));
+      }
+    }
+
+    // Forget notices that have ended. A notice missing from one refresh (its
+    // page briefly down, say) keeps its entry so it isn't sent again.
+    firstSeen.removeWhere(
+      (key, _) =>
+          !currentKeys.contains(key) && CouncilNotices.hasKeyEnded(key, now),
+    );
+    await SharedPreferencesManager.setNoticeFirstSeen(firstSeen);
+
+    return headsUps;
   }
 
   /// Shows an immediate notification informing the user that a specific
@@ -347,7 +497,9 @@ class NotificationsManager {
           (location) => (
             id: location.id,
             name: location.displayName,
+            councilName: location.collector.name,
             binDays: location.binDays ?? <BinDay>[],
+            notices: globalStateNotifier.shownNotices(location),
           ),
         )
         .toList();

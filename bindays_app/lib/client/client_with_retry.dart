@@ -2,6 +2,7 @@
 import 'package:bindays_client/client.dart';
 import 'package:bindays_client/models/address.dart';
 import 'package:bindays_client/models/bin_day.dart';
+import 'package:bindays_client/models/bin_days_result.dart';
 import 'package:bindays_client/models/collector.dart';
 
 // Internal Imports
@@ -95,6 +96,26 @@ class ClientWithRetry {
   }) async {
     return await _getWithRetry(
       () => _client.getBinDays(collector, address),
+      retryCount: retryCount,
+    );
+  }
+
+  /// Fetches the [BinDay]s and council notices for a specific collector and
+  /// address with a retry mechanism.
+  ///
+  /// [collector] The collector for the address.
+  /// [address] The address to search for.
+  /// [retryCount] (Optional) Number of retry attempts (default is 1).
+  ///
+  /// Returns a [BinDaysResult].
+  /// Throws an [Exception] if the request fails or no bin days are found.
+  Future<BinDaysResult> getBinDaysResult(
+    Collector collector,
+    Address address, {
+    int retryCount = 1,
+  }) async {
+    return await _getWithRetry(
+      () => _client.getBinDaysResult(collector, address),
       retryCount: retryCount,
     );
   }
