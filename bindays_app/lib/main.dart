@@ -56,6 +56,16 @@ class App extends StatefulWidget {
   State<App> createState() => _AppState();
 }
 
+/// Floating snack bars, inset from the screen edges and rounded, so they sit
+/// clear of curved screen corners and the gesture bar.
+const _snackBarTheme = SnackBarThemeData(
+  behavior: SnackBarBehavior.floating,
+  insetPadding: EdgeInsets.all(10),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(8)),
+  ),
+);
+
 class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void initState() {
@@ -95,6 +105,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
           primary: const Color.fromRGBO(74, 149, 117, 1),
         ),
+        snackBarTheme: _snackBarTheme,
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -103,6 +114,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
           primary: const Color.fromRGBO(74, 149, 117, 1),
         ),
+        snackBarTheme: _snackBarTheme,
       ),
       themeMode:
           globalStateNotifier.isDarkMode ? ThemeMode.dark : ThemeMode.light,
