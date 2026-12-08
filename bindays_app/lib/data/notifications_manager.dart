@@ -2,10 +2,10 @@
 import 'dart:math';
 import 'package:bindays_client/models/bin_day.dart';
 import 'package:bindays_client/models/notice.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
-import 'package:url_launcher/url_launcher_string.dart';
 
 // Internal Imports
 import 'package:bindays_app/data/council_notices.dart';
@@ -45,9 +45,13 @@ class NotificationsManager {
   /// "no more notifications" reminder.
   static const int _maxBinCollectionNotifications = 63;
 
-  /// Prefix of a notification payload that opens a website rather than a
-  /// saved address.
-  static const String _websitePayloadPrefix = 'website:';
+  /// Prefix of a notification payload that shows a council notice, followed
+  /// by the notice's [CouncilNotices.key].
+  static const String _noticePayloadPrefix = 'notice:';
+
+  /// The [CouncilNotices.key] of the notice a tapped heads-up asks to show.
+  /// The bin days screen for the notice's address shows it, then clears this.
+  static final ValueNotifier<String?> pendingNoticeKey = ValueNotifier(null);
 
   /// Token for the currently active scheduling operation. Cancelled when
   /// a new scheduling call supersedes it.
@@ -97,25 +101,23 @@ class NotificationsManager {
     }
   }
 
-  /// Handles a notification tap while the app is running: opens the website
-  /// in the payload, or selects the associated address (carried in the
-  /// payload) and shows the bin days screen for it.
+  /// Handles a notification tap while the app is running: selects the
+  /// associated address (carried in the payload) and shows the bin days
+  /// screen for it, with the council notice a heads-up is about.
   static void _onNotificationTap(NotificationResponse response) {
-    final payload = response.payload;
-    if (payload != null && payload.startsWith(_websitePayloadPrefix)) {
-      _openWebsite(payload);
-      return;
-    }
-
-    _openLocation(payload);
+    _openLocation(_takeLocationId(response.payload));
   }
 
-  /// Opens the website in a [_websitePayloadPrefix] notification [payload].
-  static Future<void> _openWebsite(String payload) async {
-    await launchUrlString(
-      payload.substring(_websitePayloadPrefix.length),
-      mode: LaunchMode.externalApplication,
-    );
+  /// Gets the address id from a notification [payload]. For a heads-up, it
+  /// also sets [pendingNoticeKey] so its notice is shown.
+  static String? _takeLocationId(String? payload) {
+    if (payload == null || !payload.startsWith(_noticePayloadPrefix)) {
+      return payload;
+    }
+
+    final key = payload.substring(_noticePayloadPrefix.length);
+    pendingNoticeKey.value = key;
+    return key.substring(0, key.indexOf('|'));
   }
 
   /// Selects the location [locationId] (if it exists) and navigates to the
@@ -143,15 +145,12 @@ class NotificationsManager {
             .getNotificationAppLaunchDetails();
     if (!(details?.didNotificationLaunchApp ?? false)) return;
 
-    final payload = details!.notificationResponse?.payload;
-    if (payload == null || payload.isEmpty) return;
+    final locationId = _takeLocationId(
+      details!.notificationResponse?.payload,
+    );
+    if (locationId == null || locationId.isEmpty) return;
 
-    if (payload.startsWith(_websitePayloadPrefix)) {
-      await _openWebsite(payload);
-      return;
-    }
-
-    await SharedPreferencesManager.setSelectedLocationId(payload);
+    await SharedPreferencesManager.setSelectedLocationId(locationId);
   }
 
   /// Request device permissions
@@ -416,7 +415,7 @@ class NotificationsManager {
           dateTime: dateTime,
           title: CouncilNotices.headsUpTitle(location.councilName),
           body: CouncilNotices.headsUpText(notice, location.name),
-          payload: '$_websitePayloadPrefix${notice.url}',
+          payload: '$_noticePayloadPrefix$key',
         ));
       }
     }

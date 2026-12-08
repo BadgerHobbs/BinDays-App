@@ -7,6 +7,7 @@ import 'package:in_app_review/in_app_review.dart';
 // Internal Imports
 import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/data/location_refresh_service.dart';
+import 'package:bindays_app/data/notifications_manager.dart';
 import 'package:bindays_app/data/models/saved_location.dart';
 import 'package:bindays_app/data/shared_preferences_manager.dart';
 import 'package:bindays_app/notifiers/global_notifiers.dart';
@@ -15,6 +16,7 @@ import 'package:bindays_app/widgets/bin_days/bin_days_found.dart';
 import 'package:bindays_app/widgets/bin_days/bin_days_not_found.dart';
 import 'package:bindays_app/widgets/bin_days/collector_outdated_body.dart';
 import 'package:bindays_app/widgets/bin_days/collector_unsupported_body.dart';
+import 'package:bindays_app/widgets/bin_days/council_notice_sheet.dart';
 import 'package:bindays_app/extensions/date_time_extension.dart';
 
 /// A single swipeable page showing the bin days for one saved location, with
@@ -58,13 +60,16 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
         status == LocationStatus.ok && (binDays == null || binDays.isEmpty);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeRefresh();
+      _showPendingNotice();
     });
     globalStateNotifier.addListener(_onStateChanged);
+    NotificationsManager.pendingNoticeKey.addListener(_showPendingNotice);
   }
 
   @override
   void dispose() {
     globalStateNotifier.removeListener(_onStateChanged);
+    NotificationsManager.pendingNoticeKey.removeListener(_showPendingNotice);
     super.dispose();
   }
 
@@ -137,6 +142,33 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
       if (await _inAppReview.isAvailable()) {
         _inAppReview.requestReview();
         await SharedPreferencesManager.setRequestReviewAfter(DateTime(9999));
+      }
+    }
+  }
+
+  /// Shows the council notice a tapped heads-up asks for, if it is one of
+  /// this location's notices.
+  void _showPendingNotice() {
+    final key = NotificationsManager.pendingNoticeKey.value;
+    final location = _location;
+    if (!mounted ||
+        key == null ||
+        location == null ||
+        !key.startsWith('${location.id}|')) {
+      return;
+    }
+
+    NotificationsManager.pendingNoticeKey.value = null;
+
+    for (final notice in location.notices) {
+      if (CouncilNotices.key(location.id, notice) == key) {
+        showCouncilNoticeSheet(
+          context,
+          location.collector.name,
+          notice,
+          onDismiss: () => _dismissNotice(location, notice),
+        );
+        return;
       }
     }
   }
