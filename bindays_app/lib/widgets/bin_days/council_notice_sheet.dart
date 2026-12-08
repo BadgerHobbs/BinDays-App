@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 // Internal Imports
 import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/widgets/primary_button.dart';
+import 'package:bindays_app/widgets/secondary_button.dart';
 
 /// Opens the council page [notice] was taken from.
 Future<void> openCouncilNoticePage(Notice notice) async {
@@ -13,12 +14,14 @@ Future<void> openCouncilNoticePage(Notice notice) async {
 }
 
 /// Shows the whole of a notice [councilName] publishes, in the council's own
-/// words, with a button to open the council page it came from.
+/// words, with a button to open the council page it came from, and one to
+/// dismiss its banner when [onDismiss] is given.
 Future<void> showCouncilNoticeSheet(
   BuildContext context,
   String councilName,
-  Notice notice,
-) {
+  Notice notice, {
+  VoidCallback? onDismiss,
+}) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -55,9 +58,22 @@ Future<void> showCouncilNoticeSheet(
                     ),
                   ),
                 ),
-                PrimaryButton(
-                  text: "Open Council Page",
-                  onPressed: () => openCouncilNoticePage(notice),
+                Column(
+                  spacing: 10,
+                  children: [
+                    PrimaryButton(
+                      text: "Open Council Page",
+                      onPressed: () => openCouncilNoticePage(notice),
+                    ),
+                    if (onDismiss != null)
+                      SecondaryButton(
+                        text: "Dismiss",
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          onDismiss();
+                        },
+                      ),
+                  ],
                 ),
               ],
             ),

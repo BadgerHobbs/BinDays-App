@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:bindays_app/data/council_notices.dart';
 import 'package:bindays_app/widgets/bin_days/council_notice_sheet.dart';
 
-/// Shows the start of a notice [councilName] publishes about its collections,
-/// with buttons to open the council page it came from or dismiss it. Tapping
-/// the text shows the whole notice.
+/// Shows the start of a notice [councilName] publishes about its collections.
+/// Tapping it, or its View button, shows the whole notice, where it can be
+/// dismissed, so a stray tap can't dismiss it.
 class CouncilNoticeBanner extends StatelessWidget {
   final String councilName;
   final Notice notice;
@@ -23,6 +23,11 @@ class CouncilNoticeBanner extends StatelessWidget {
     required this.notice,
     required this.onDismiss,
   });
+
+  /// Shows the whole notice, where it can be dismissed.
+  void _showNotice(BuildContext context) {
+    showCouncilNoticeSheet(context, councilName, notice, onDismiss: onDismiss);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,7 @@ class CouncilNoticeBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => showCouncilNoticeSheet(context, councilName, notice),
+          onTap: () => _showNotice(context),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 4, 2),
             child: Column(
@@ -82,23 +87,16 @@ class CouncilNoticeBanner extends StatelessWidget {
                     ),
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      style: buttonStyle,
-                      onPressed: onDismiss,
-                      child: const Text("Dismiss"),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    style: buttonStyle,
+                    onPressed: () => _showNotice(context),
+                    child: const Text(
+                      "View",
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    TextButton(
-                      style: buttonStyle,
-                      onPressed: () => openCouncilNoticePage(notice),
-                      child: const Text(
-                        "Open",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
