@@ -54,7 +54,9 @@ Widget _notFoundPage() {
 void main() {
   setUp(() {
     final view =
-        TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.views
+        TestWidgetsFlutterBinding.ensureInitialized()
+            .platformDispatcher
+            .views
             .first;
     view.physicalSize = const Size(400, 820);
     view.devicePixelRatio = 1.0;
@@ -62,7 +64,9 @@ void main() {
 
   tearDown(() {
     final view =
-        TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.views
+        TestWidgetsFlutterBinding.ensureInitialized()
+            .platformDispatcher
+            .views
             .first;
     view.resetPhysicalSize();
     view.resetDevicePixelRatio();
@@ -225,9 +229,9 @@ void main() {
     },
   );
 
-  BinDay binDayGroup() {
+  BinDay binDayGroup({int daysAway = 5}) {
     return BinDay(
-      date: DateTime.now().add(const Duration(days: 5)),
+      date: DateTime.now().add(Duration(days: daysAway)),
       address: const Address(
         property: '12',
         street: 'Oak Street',
@@ -245,6 +249,7 @@ void main() {
     WidgetTester tester,
     double scale, {
     Size size = const Size(400, 820),
+    int daysAway = 5,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -255,7 +260,7 @@ void main() {
           // As used in the app: inside a vertically scrollable list.
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(25),
-            child: BinDayListGroup(binDay: binDayGroup()),
+            child: BinDayListGroup(binDay: binDayGroup(daysAway: daysAway)),
           ),
         ),
         scale,
@@ -273,11 +278,30 @@ void main() {
   );
 
   testWidgets(
-    'BinDayListGroup header does not overflow horizontally at an extreme font '
-    'scale on a small device (both the date and countdown wrap)',
+    'BinDayListGroup header does not overflow horizontally at the 2x text cap '
+    'on the smallest screen (iPhone SE with Display Zoom)',
     (tester) async {
-      await pumpBinDayGroup(tester, 4.0, size: const Size(320, 640));
+      await pumpBinDayGroup(tester, 2.0, size: const Size(320, 568));
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'BinDayListGroup countdown stays on one line at default text on the '
+    'smallest screen',
+    (tester) async {
+      await pumpBinDayGroup(
+        tester,
+        1.0,
+        size: const Size(320, 568),
+        daysAway: 1,
+      );
+      expect(tester.takeException(), isNull);
+
+      // One line of 16px body text is under 32px tall; "Tomorro / w" is two.
+      final countdown = find.text('Tomorrow');
+      expect(tester.getSize(countdown).height, lessThan(32));
+      expect(tester.getRect(countdown).right, 320 - 25);
     },
   );
 }

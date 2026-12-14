@@ -14,11 +14,7 @@ class BinDayListGroup extends StatelessWidget {
   /// The council notice that covers this bin day, if any.
   final Notice? notice;
 
-  const BinDayListGroup({
-    super.key,
-    required this.binDay,
-    this.notice,
-  });
+  const BinDayListGroup({super.key, required this.binDay, this.notice});
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +23,11 @@ class BinDayListGroup extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Both texts take a share of the row and wrap if needed, so large
-            // fonts never push the countdown off the right edge. The date gets
-            // the larger share as it is the longer, primary text.
+            // The date takes the space the countdown leaves and wraps if
+            // needed, so large fonts never push the countdown off the right
+            // edge. The countdown keeps its natural width, so it stays flush
+            // right and short words like "Tomorrow" never break mid-word.
             Expanded(
-              flex: 3,
               child: Text(
                 binDay.date.toLongDateString(),
                 style: TextStyle(
@@ -41,14 +37,11 @@ class BinDayListGroup extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                binDay.date.daysUntilString(),
-                textAlign: TextAlign.end,
-                style: TextStyle(
-                  fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+            Text(
+              binDay.date.daysUntilString(),
+              style: TextStyle(
+                fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
