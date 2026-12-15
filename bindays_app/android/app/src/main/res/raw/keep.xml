@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The notification icon is only named from Dart (notifications_manager.dart),
+  so the resource shrinker can't see it's used. Without this, AGP 9 removes it
+  from release builds and NotificationsManager.init() throws at startup.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/notification_icon" />
