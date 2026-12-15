@@ -5,7 +5,6 @@ import groovy.json.JsonSlurper
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -19,7 +18,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.bindays.app.release"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973" // previously: flutter.ndkVersion
+    ndkVersion = "28.2.13676358" // previously: flutter.ndkVersion
 
     compileOptions {
         // Required for flutter local notifications
@@ -28,10 +27,6 @@ android {
 
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
     defaultConfig {
@@ -64,6 +59,12 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
     }
 }
 
