@@ -119,13 +119,20 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       themeMode:
           globalStateNotifier.isDarkMode ? ThemeMode.dark : ThemeMode.light,
       builder: (BuildContext innerContext, Widget? child) {
+        // Cap the system text size at 2x (the WCAG 200% resize level). Above
+        // that, some pages hide their buttons on small phones.
+        final page = MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 2.0,
+          child: child!,
+        );
+
         if (_isDebugAndDesktop()) {
           return DesktopNavigationListener(
             navigatorKey: navigatorKey,
-            child: child!,
+            child: page,
           );
         } else {
-          return child!;
+          return page;
         }
       },
       home: setupRequired ? const WelcomePage() : const BinDaysPage(),
