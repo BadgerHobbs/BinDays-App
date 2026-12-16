@@ -1,10 +1,10 @@
 [
     {
         "language": "en-GB",
-        "text": "Setup pages now scroll when your phone uses very large text, so you can always reach the buttons. Text is now limited to twice the normal size to keep the app usable. Also includes updates for the latest versions of Android and iOS."
+        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10."
     },
     {
         "language": "en-US",
-        "text": "Setup pages now scroll when your phone uses very large text, so you can always reach the buttons. Text is now limited to twice the normal size to keep the app usable. Also includes updates for the latest versions of Android and iOS."
+        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10."
     }
 ]
