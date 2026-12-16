@@ -86,6 +86,15 @@ flutter {
 // publish-native-libs workflow. Binaries are not vendored in this repo.
 val impersonateJniLibs = file("src/main/jniLibs")
 
+// Every ABI Flutter builds for needs the library: a device that installs an ABI
+// without it can't load the impersonate transport (32-bit armeabi-v7a phones
+// had no working network requests until it was added).
+val impersonateAbis = listOf("arm64-v8a", "x86_64", "armeabi-v7a")
+fun impersonateLibsPresent() = impersonateAbis.all { abi ->
+    File(impersonateJniLibs, "$abi/libcurl-impersonate.so").exists() &&
+        File(impersonateJniLibs, "$abi/libc++_shared.so").exists()
+}
+
 // Locate the resolved bindays_client package via the Dart package config and
 // read the native-library version it pins. Resolved optionally at configuration
 // time (returning "" if anything is missing) so `clean` and IDE Gradle syncs
@@ -114,6 +123,7 @@ val downloadImpersonateLibs = tasks.register("downloadImpersonateLibs") {
     // Declare the version as an input so Gradle can treat the task as up-to-date
     // (and skip it) when the version is unchanged and the outputs already exist.
     inputs.property("version", curlImpersonateVersion)
+    inputs.property("abis", impersonateAbis)
     val marker = file("${impersonateJniLibs}/.impersonate-version")
     outputs.dir(impersonateJniLibs)
     doLast {
@@ -123,7 +133,11 @@ val downloadImpersonateLibs = tasks.register("downloadImpersonateLibs") {
                 "package config; run `flutter pub get` first."
             )
         }
-        if (marker.exists() && marker.readText().trim() == curlImpersonateVersion) return@doLast
+        // Re-download if an ABI is missing even when the version matches, e.g.
+        // when a release's archive is republished with an ABI added.
+        if (marker.exists() && marker.readText().trim() == curlImpersonateVersion &&
+            impersonateLibsPresent()
+        ) return@doLast
         val url =
             "https://github.com/BadgerHobbs/BinDays-Client/releases/download/" +
             "native-v$curlImpersonateVersion/android-jniLibs-v$curlImpersonateVersion.tar.gz"
@@ -131,7 +145,7 @@ val downloadImpersonateLibs = tasks.register("downloadImpersonateLibs") {
         ant.withGroovyBuilder { "get"("src" to url, "dest" to tgz) }
         // Remove only the files this task manages, per ABI, so native libraries
         // contributed by other plugins are never deleted.
-        listOf("arm64-v8a", "x86_64").forEach { abi ->
+        impersonateAbis.forEach { abi ->
             File(impersonateJniLibs, "$abi/libcurl-impersonate.so").delete()
             File(impersonateJniLibs, "$abi/libc++_shared.so").delete()
         }
@@ -141,6 +155,13 @@ val downloadImpersonateLibs = tasks.register("downloadImpersonateLibs") {
             eachFile { path = path.removePrefix("jniLibs/") }
             includeEmptyDirs = false
             into(impersonateJniLibs)
+        }
+        if (!impersonateLibsPresent()) {
+            throw GradleException(
+                "The android-jniLibs archive for native-v$curlImpersonateVersion is " +
+                "missing an ABI; it must contain ${impersonateAbis.joinToString()}. " +
+                "Re-run bindays_client's publish-native-libs workflow."
+            )
         }
         marker.writeText(curlImpersonateVersion)
     }
