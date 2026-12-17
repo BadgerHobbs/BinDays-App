@@ -11,7 +11,7 @@ enum IssueType {
       case IssueType.noBinCollectionsFound:
         return 'No bin collections showing';
       case IssueType.incorrectOrMissingBins:
-        return 'Wrong or missing bin dates';
+        return 'Missing bins or wrong dates';
       case IssueType.somethingElse:
         return 'Something else';
     }

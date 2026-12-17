@@ -1,10 +1,10 @@
 [
     {
         "language": "en-GB",
-        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10."
+        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10. Reporting a problem is now quicker, with a single question about your council's website and help for missed bins and what goes in which bin. Also includes clearer wording during setup."
     },
     {
         "language": "en-US",
-        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10."
+        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10. Reporting a problem is now quicker, with a single question about your council's website and help for missed bins and what goes in which bin. Also includes clearer wording during setup."
     }
 ]

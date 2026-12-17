@@ -19,10 +19,10 @@ class CollectorUnsupportedPage extends StatelessWidget {
     final message = _buildMessage(postcode);
 
     return NotFoundPage(
-      headline: "Collector Not Supported",
+      headline: "Council Not Supported",
       message: message,
       button: SecondaryButton(
-        text: "Select Collector Manually",
+        text: "Pick Council From List",
         onPressed: () => navigateToSelectCollectorPage(context),
       ),
       extraButton: PrimaryButton(
@@ -39,10 +39,10 @@ class CollectorUnsupportedPage extends StatelessWidget {
     final collectorIdentifier =
         (collectorName != null && collectorName!.trim().isNotEmpty)
             ? "'${collectorName!}'"
-            : "a collector";
+            : "your council";
 
-    return "We identified $collectorIdentifier for $formattedPostcode, which we don't support yet.\n\n"
-        "If we incorrectly identified your collector and it is currently supported, please select it manually.\n\n"
-        "Alternatively, you can request support for your collector to be added below.";
+    return "We found $collectorIdentifier for $formattedPostcode, which we don't support yet.\n\n"
+        "If that's the wrong council, pick yours from the list.\n\n"
+        "Otherwise, you can request it below.";
   }
 }

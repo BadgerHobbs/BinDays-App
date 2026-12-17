@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 // Internal Imports
+import 'package:bindays_app/misc/council_check.dart';
 import 'package:bindays_app/misc/issue_type.dart';
 import 'package:bindays_app/misc/navigators.dart';
 import 'package:bindays_app/pages/safe_base_page.dart';
@@ -11,6 +12,8 @@ class TroubleshootingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final council = troubleshootingCouncilName(sentenceStart: true);
+
     return Scaffold(
       appBar: AppBar(title: const Text("Troubleshooting")),
       body: SafeBasePage(
@@ -44,9 +47,9 @@ class TroubleshootingPage extends StatelessWidget {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Wrong or missing bin dates'),
+              title: const Text('Missing bins or wrong dates'),
               subtitle: const Text(
-                "Dates, bin types, or colours don't match what you'd expect.",
+                "A bin, date or colour isn't what you expect.",
               ),
               onTap: () => navigateToVerifyCouncilPage(
                 context,
@@ -55,11 +58,31 @@ class TroubleshootingPage extends StatelessWidget {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text("Bins weren't collected"),
+              title: const Text('Missed collection or bin problem'),
               subtitle: const Text(
-                'Your council did not collect your bins.',
+                'Bins not collected, or a bin is missing, broken or needed.',
               ),
-              onTap: () => navigateToBinsNotCollectedPage(context),
+              onTap: () => navigateToCouncilIssuePage(
+                context,
+                title: "Bin Problems",
+                heading:
+                    "Sorry to hear about your bins. $council handles collections, so they're the best people to contact.",
+                message:
+                    "BinDays isn't run by your council, so we can't arrange collections or new bins.",
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('What goes in which bin?'),
+              subtitle: const Text('Check what you can put in each bin.'),
+              onTap: () => navigateToCouncilIssuePage(
+                context,
+                title: "What Goes in Which Bin",
+                heading:
+                    "$council decides what goes in each bin, and their website has the full list.",
+                message:
+                    "We only show collection dates, so they're the best place to check.",
+              ),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -68,7 +91,6 @@ class TroubleshootingPage extends StatelessWidget {
               onTap: () => navigateToReportIssuePage(
                 context,
                 issueType: IssueType.somethingElse,
-                councilWebsiteWorking: null,
               ),
             ),
           ],

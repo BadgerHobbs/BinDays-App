@@ -2,8 +2,10 @@
 import 'package:flutter/material.dart';
 
 // Internal Imports
+import 'package:bindays_app/misc/council_check.dart';
 import 'package:bindays_app/misc/issue_type.dart';
 import 'package:bindays_app/pages/bin_days_page.dart';
+import 'package:bindays_app/pages/council_issue_page.dart';
 import 'package:bindays_app/pages/council_notices_page.dart';
 import 'package:bindays_app/pages/report_issue_page.dart';
 import 'package:bindays_app/pages/troubleshooting_page.dart';
@@ -17,7 +19,6 @@ import 'package:bindays_app/pages/setup/collectors/finding_collector_page.dart';
 import 'package:bindays_app/pages/setup/collectors/request_council_page.dart';
 import 'package:bindays_app/pages/setup/collectors/select_collector_page.dart';
 import 'package:bindays_app/pages/setup/enter_postcode_page.dart';
-import 'package:bindays_app/pages/bins_not_collected_page.dart';
 import 'package:bindays_app/pages/setup/how_it_works_page.dart';
 import 'package:bindays_app/pages/settings_page.dart';
 import 'package:bindays_app/pages/manage_addresses_page.dart';
@@ -148,9 +149,25 @@ void navigateToTroubleshootingPage(BuildContext context) {
   _navigateToPage(context, const TroubleshootingPage());
 }
 
-/// Navigate to BinsNotCollectedPage.
-void navigateToBinsNotCollectedPage(BuildContext context) {
-  _navigateToPage(context, const BinsNotCollectedPage());
+/// Navigate to CouncilIssuePage.
+void navigateToCouncilIssuePage(
+  BuildContext context, {
+  required String title,
+  required String heading,
+  required String message,
+  IssueType? reportIssueType,
+  CouncilCheck? councilCheck,
+}) {
+  _navigateToPage(
+    context,
+    CouncilIssuePage(
+      title: title,
+      heading: heading,
+      message: message,
+      reportIssueType: reportIssueType,
+      councilCheck: councilCheck,
+    ),
+  );
 }
 
 /// Navigate to VerifyCouncilPage.
@@ -165,13 +182,13 @@ void navigateToVerifyCouncilPage(
 void navigateToReportIssuePage(
   BuildContext context, {
   required IssueType issueType,
-  required bool? councilWebsiteWorking,
+  CouncilCheck? councilCheck,
 }) {
   _navigateToPage(
     context,
     ReportIssuePage(
       issueType: issueType,
-      councilWebsiteWorking: councilWebsiteWorking,
+      councilCheck: councilCheck,
     ),
   );
 }

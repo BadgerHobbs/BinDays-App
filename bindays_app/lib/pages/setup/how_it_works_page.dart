@@ -35,7 +35,7 @@ class HowItWorksPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              "BinDays finds your bin collection dates by checking your council's website.\n\nWe keep the app up to date, but the information comes directly from the council and can change without warning.\n\nBinDays is run at cost as a community project, so we can't promise every council will always be supported.\n\nSelect Continue if you're happy to proceed.",
+              "BinDays checks your council's website for your bin dates. It's an independent app, made by one person, and isn't run by your council.\n\nFor missed, broken or new bins, please contact your council.",
               style: TextStyle(
                 fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,

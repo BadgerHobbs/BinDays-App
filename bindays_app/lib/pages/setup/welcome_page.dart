@@ -35,7 +35,7 @@ class WelcomePage extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            "Join our UK community in recieving the latest information on your local bin collection services.",
+            "Join our UK community in receiving the latest information on your local bin collection services.",
             style: TextStyle(
               fontSize: Theme.of(context).textTheme.bodyMedium!.fontSize,
               color: Theme.of(context).colorScheme.onSurfaceVariant,

@@ -16,10 +16,11 @@ class CollectorNotFoundPage extends StatelessWidget {
     final postcode = setupState.postcode!;
 
     return NotFoundPage(
+      headline: "Council Not Found",
       message:
-          "We couldn't automatically identify a supported collector for postcode '${postcode.toUpperCase()}'.\n\nThis may be due to a temporary issue with our service. Please manually select a supported collector or try again later.\n\nAlternatively, you can request support for your collector to be added below.",
+          "We couldn't find a supported council for postcode '${postcode.toUpperCase()}'.\n\nThis may be a temporary issue. Pick your council from the list or try again later.\n\nIf your council isn't listed, you can request it below.",
       button: SecondaryButton(
-        text: "Select Collector Manually",
+        text: "Pick Council From List",
         onPressed: () => navigateToSelectCollectorPage(context),
       ),
       extraButton: PrimaryButton(

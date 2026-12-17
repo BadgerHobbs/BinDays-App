@@ -52,9 +52,9 @@ class _FindingCollectorPage extends State<FindingCollectorPage> {
   @override
   Widget build(BuildContext context) {
     return const LoadingPage(
-      titleText: "Finding Your Collector",
+      titleText: "Finding Your Council",
       descriptionText:
-          "Please wait while we check which bin collector serves your area. This may take a few seconds.",
+          "Checking which council collects your bins. This may take a few seconds.",
     );
   }
 
