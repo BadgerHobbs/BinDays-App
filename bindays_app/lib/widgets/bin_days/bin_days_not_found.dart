@@ -18,7 +18,7 @@ class BinDaysNotFound extends StatelessWidget {
           ),
           const SizedBox(height: 25),
           Text(
-            "Uh oh!",
+            "No Collections Found",
             style: TextStyle(
               fontSize: Theme.of(context).textTheme.headlineMedium!.fontSize,
               fontWeight: FontWeight.bold,

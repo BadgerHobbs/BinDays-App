@@ -16,8 +16,9 @@ class AddressesNotFoundPage extends StatelessWidget {
     final postcode = setupState.postcode!;
 
     return NotFoundPage(
+      headline: "No Addresses Found",
       message:
-          "We couldn't find any addresses for postcode '${postcode.toUpperCase()}' associated with the collector '${collector.name}'.\n\nThis might be because the collector is missing data for the postcode, or there was an issue with our service.",
+          "We couldn't find any addresses for postcode '${postcode.toUpperCase()}' from ${collector.name}.\n\nThis might be because the council is missing data for the postcode, or there was a temporary issue.",
       button: SecondaryButton(
         text: "Try a different postcode",
         onPressed: () => navigateToEnterPostcodePage(context),

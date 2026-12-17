@@ -52,7 +52,7 @@ class RequestCouncilPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              "Thank you for your interest in adding your council to BinDays.\n\nYou can provide your council details using either the GitHub issue or Google Form below.\n\nPlease note, as a free, open-source project, new councils are added on a voluntary basis, so there are no guaranteed timelines.\n\nCode contributions are also always welcome!",
+              "Want your council added? Send its details using the form below.\n\nNew councils are added in spare time, so there's no set timeline.\n\nCode contributions are always welcome!",
               textAlign: TextAlign.left,
               style: TextStyle(
                 fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
@@ -69,18 +69,18 @@ class RequestCouncilPage extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               PrimaryButton(
+                text: "Request via Google Form",
+                onPressed:
+                    () =>
+                        launchUrlString("https://forms.gle/vsr7rRadBDYDCRaT9"),
+              ),
+              const SizedBox(height: 10),
+              SecondaryButton(
                 text: "Request via GitHub",
                 onPressed:
                     () => launchUrlString(
                       "https://github.com/BadgerHobbs/BinDays-API/issues/new?template=council-request.md",
                     ),
-              ),
-              const SizedBox(height: 10),
-              SecondaryButton(
-                text: "Request via Google Form",
-                onPressed:
-                    () =>
-                        launchUrlString("https://forms.gle/vsr7rRadBDYDCRaT9"),
               ),
             ],
           ),

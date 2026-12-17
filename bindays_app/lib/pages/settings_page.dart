@@ -166,7 +166,7 @@ class _SettingsPageState extends State<SettingsPage> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Leave a Tip'),
               subtitle: const Text(
-                'Enjoying the app? Leave a tip if you\'d like to support development.',
+                'Enjoying the app? A tip helps cover the running costs.',
               ),
               onTap:
                   () => launchUrlString(

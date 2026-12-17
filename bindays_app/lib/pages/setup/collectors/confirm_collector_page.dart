@@ -38,7 +38,7 @@ class ConfirmCollectorPage extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                "Your collector was identified as ${collector.name}. If incorrect, please select another supported collector.",
+                "Your council was identified as ${collector.name}. If that's wrong, pick another.",
                 style: TextStyle(
                   fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -56,7 +56,7 @@ class ConfirmCollectorPage extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               SecondaryButton(
-                text: "Select Another Collector",
+                text: "Pick Another Council",
                 onPressed: () => navigateToSelectCollectorPage(context),
               ),
             ],

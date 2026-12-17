@@ -66,7 +66,7 @@ class _EnterPostcodePageState extends State<EnterPostcodePage> {
           ),
           const SizedBox(height: 50),
           Text(
-            "Help us find your collector",
+            "Find your council",
             style: TextStyle(
               fontSize: Theme.of(context).textTheme.headlineMedium!.fontSize,
               fontWeight: FontWeight.bold,
@@ -75,7 +75,7 @@ class _EnterPostcodePageState extends State<EnterPostcodePage> {
           ),
           const SizedBox(height: 10),
           Text(
-            "Please provide your postcode so we can find your local bin collector.",
+            "Enter your postcode to find your council.",
             style: TextStyle(
               fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -90,7 +90,7 @@ class _EnterPostcodePageState extends State<EnterPostcodePage> {
           ),
           const Spacer(flex: 1),
           if (_postcode.isNotEmpty)
-            PrimaryButton(text: "Find Collector", onPressed: _submitPostcode),
+            PrimaryButton(text: "Find My Council", onPressed: _submitPostcode),
         ],
       ),
     );

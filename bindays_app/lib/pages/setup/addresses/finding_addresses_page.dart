@@ -33,7 +33,7 @@ class FindingAddressesPage extends StatelessWidget {
     return const LoadingPage(
       titleText: "Finding Addresses",
       descriptionText:
-          "Please wait while we check for addresses under your collector and postcode. This may take a few seconds.",
+          "Checking your council's addresses for your postcode. This may take a few seconds.",
     );
   }
 }

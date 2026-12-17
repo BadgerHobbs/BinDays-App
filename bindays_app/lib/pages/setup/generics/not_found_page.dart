@@ -19,7 +19,7 @@ class NotFoundPage extends StatelessWidget {
 
   const NotFoundPage({
     super.key,
-    this.headline = "Uh oh!",
+    required this.headline,
     required this.message,
     required this.button,
     this.extraButton,
