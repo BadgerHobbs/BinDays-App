@@ -1,9 +1,12 @@
 // External Imports
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/setup_state.dart';
 import 'package:bindays_app/extensions/address_extension.dart';
+import 'package:bindays_app/misc/council_check.dart';
 import 'package:bindays_app/misc/issue_type.dart';
 import 'package:bindays_app/notifiers/global_notifiers.dart';
 import 'package:bindays_app/pages/safe_base_page.dart';
@@ -13,12 +16,15 @@ import 'package:bindays_app/widgets/text_input.dart';
 
 class ReportIssuePage extends StatefulWidget {
   final IssueType issueType;
-  final bool? councilWebsiteWorking;
+
+  /// What the user saw on their council's website, or null if they weren't
+  /// asked.
+  final CouncilCheck? councilCheck;
 
   const ReportIssuePage({
     super.key,
     required this.issueType,
-    required this.councilWebsiteWorking,
+    this.councilCheck,
   });
 
   @override
@@ -43,16 +49,25 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
       subject += " (Android)";
     }
     final issue = widget.issueType.displayName;
-    final councilStatus = switch (widget.councilWebsiteWorking) {
-      true => 'Working',
-      false => 'Has an issue',
-      null => 'N/A',
-    };
-    final collector = globalStateNotifier.collector?.name ?? "Not set";
-    final address =
-        globalStateNotifier.address?.toFormattedString() ?? "Not set";
+    final collector = troubleshootingCollector;
+    final address = globalStateNotifier.address?.toFormattedString();
+    final collectionsShown = globalStateNotifier.binDays?.length ?? 0;
+    final lastRefresh = globalStateNotifier.lastRefresh;
+    final lastRefreshed = lastRefresh != null
+        ? DateFormat("dd/MM/yyyy HH:mm").format(lastRefresh)
+        : "Never";
     final body =
-        "${description.trim()}\n\n---\n\nIssue: $issue\nCouncil website: $councilStatus\nCollector: $collector\nAddress: $address";
+        "${description.trim()}\n\n---\n\n"
+        "Issue: $issue\n"
+        "Council website: ${widget.councilCheck?.displayName ?? "N/A"}\n"
+        "Collector: ${collector?.name ?? "Not set"}\n"
+        "Collector version: ${collector?.version ?? "Not set"}\n"
+        "Address: ${address ?? "Not set"}\n"
+        // Without an address, the postcode from setup is the only clue to
+        // where the user lives.
+        "${address == null ? "Postcode entered: ${setupState.postcode ?? "Not set"}\n" : ""}"
+        "Collections shown: $collectionsShown\n"
+        "Last refreshed: $lastRefreshed";
     return "mailto:contact@bindays.app?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}";
   }
 
@@ -86,64 +101,16 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "Thanks for confirming. Please describe your issue below, including as much of the following as you can to help us look into it quickly.",
-                      style: TextStyle(
-                        fontSize:
-                            Theme.of(context).textTheme.bodyLarge!.fontSize,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ...[
-                      "What the problem is and when you first noticed it.",
-                      "What BinDays is currently showing (dates, bin types, colours).",
-                      "What you expected to see, or what your council's website shows.",
-                      "Whether the issue affects all collections or just specific ones.",
-                      "Your postcode and council name, if not already included.",
-                    ].map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "•  ",
-                              style: TextStyle(
-                                fontSize: Theme.of(
-                                  context,
-                                ).textTheme.bodyLarge!.fontSize,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                item,
-                                style: TextStyle(
-                                  fontSize: Theme.of(
-                                    context,
-                                  ).textTheme.bodyLarge!.fontSize,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                     TextInput(
                       controller: _descriptionController,
-                      hintText: "Describe your issue...",
+                      hintText: widget.issueType == IssueType.somethingElse
+                          ? "Describe what's wrong."
+                          : "Describe what's wrong, and what ${troubleshootingCouncilName()}'s website shows.",
                       keyboardType: TextInputType.multiline,
                       textCapitalization: TextCapitalization.sentences,
                       textAlign: TextAlign.start,
-                      minLines: 4,
-                      maxLines: 8,
+                      minLines: 6,
+                      maxLines: 12,
                       onChanged: (_) => setState(() {}),
                     ),
                   ],
