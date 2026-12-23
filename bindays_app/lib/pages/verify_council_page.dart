@@ -15,12 +15,20 @@ import 'package:bindays_app/widgets/url_link.dart';
 class VerifyCouncilPage extends StatelessWidget {
   final IssueType issueType;
 
-  const VerifyCouncilPage({super.key, required this.issueType});
+  /// Whether the user came from setup, so the council is the one being set up.
+  final bool duringSetup;
+
+  const VerifyCouncilPage({
+    super.key,
+    required this.issueType,
+    this.duringSetup = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final websiteUrl = troubleshootingCollector?.websiteUrl;
-    final council = troubleshootingCouncilName();
+    final collector = troubleshootingCollector(duringSetup: duringSetup);
+    final websiteUrl = collector?.websiteUrl;
+    final council = troubleshootingCouncilName(duringSetup: duringSetup);
 
     // Each question is a plain yes/no, and [yesMeansSame] records whether
     // "yes" means the council's website shows the same as BinDays.
@@ -66,6 +74,7 @@ class VerifyCouncilPage extends StatelessWidget {
       CouncilCheck councilCheck,
     ) => navigateToCouncilIssuePage(
       context,
+      duringSetup: duringSetup,
       title: "Contact Your Council",
       heading: heading,
       message: message,
@@ -77,6 +86,7 @@ class VerifyCouncilPage extends StatelessWidget {
         ? showCouncilPage(q.sameHeading, q.sameMessage, CouncilCheck.same)
         : navigateToReportIssuePage(
             context,
+            duringSetup: duringSetup,
             issueType: issueType,
             councilCheck: CouncilCheck.different,
           );
@@ -111,7 +121,9 @@ class VerifyCouncilPage extends StatelessWidget {
               const SizedBox(height: 16),
               Center(
                 child: UrlLink(
-                  text: troubleshootingWebsiteLinkText,
+                  text: troubleshootingWebsiteLinkText(
+                    duringSetup: duringSetup,
+                  ),
                   url: websiteUrl.toString(),
                   fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
                 ),
