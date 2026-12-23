@@ -148,8 +148,11 @@ void navigateToManageAddressesPage(BuildContext context) {
 }
 
 /// Navigate to TroubleshootingPage.
-void navigateToTroubleshootingPage(BuildContext context) {
-  _navigateToPage(context, const TroubleshootingPage());
+void navigateToTroubleshootingPage(
+  BuildContext context, {
+  bool duringSetup = false,
+}) {
+  _navigateToPage(context, TroubleshootingPage(duringSetup: duringSetup));
 }
 
 /// Navigate to CouncilIssuePage.
@@ -161,6 +164,7 @@ void navigateToCouncilIssuePage(
   IssueType? reportIssueType,
   String? reportButtonText,
   CouncilCheck? councilCheck,
+  bool duringSetup = false,
 }) {
   _navigateToPage(
     context,
@@ -171,6 +175,7 @@ void navigateToCouncilIssuePage(
       reportIssueType: reportIssueType,
       reportButtonText: reportButtonText,
       councilCheck: councilCheck,
+      duringSetup: duringSetup,
     ),
   );
 }
@@ -179,8 +184,12 @@ void navigateToCouncilIssuePage(
 void navigateToVerifyCouncilPage(
   BuildContext context, {
   required IssueType issueType,
+  bool duringSetup = false,
 }) {
-  _navigateToPage(context, VerifyCouncilPage(issueType: issueType));
+  _navigateToPage(
+    context,
+    VerifyCouncilPage(issueType: issueType, duringSetup: duringSetup),
+  );
 }
 
 /// Navigate to ReportIssuePage.
@@ -188,12 +197,14 @@ void navigateToReportIssuePage(
   BuildContext context, {
   required IssueType issueType,
   CouncilCheck? councilCheck,
+  bool duringSetup = false,
 }) {
   _navigateToPage(
     context,
     ReportIssuePage(
       issueType: issueType,
       councilCheck: councilCheck,
+      duringSetup: duringSetup,
     ),
   );
 }

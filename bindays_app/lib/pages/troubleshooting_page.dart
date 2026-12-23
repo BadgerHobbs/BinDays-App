@@ -8,11 +8,17 @@ import 'package:bindays_app/misc/navigators.dart';
 import 'package:bindays_app/pages/safe_base_page.dart';
 
 class TroubleshootingPage extends StatelessWidget {
-  const TroubleshootingPage({super.key});
+  /// Whether the user came from setup, so the council is the one being set up.
+  final bool duringSetup;
+
+  const TroubleshootingPage({super.key, this.duringSetup = false});
 
   @override
   Widget build(BuildContext context) {
-    final council = troubleshootingCouncilName(sentenceStart: true);
+    final council = troubleshootingCouncilName(
+      duringSetup: duringSetup,
+      sentenceStart: true,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text("Troubleshooting")),
@@ -31,6 +37,7 @@ class TroubleshootingPage extends StatelessWidget {
               ),
               onTap: () => navigateToVerifyCouncilPage(
                 context,
+                duringSetup: duringSetup,
                 issueType: IssueType.addressNotFound,
               ),
             ),
@@ -42,6 +49,7 @@ class TroubleshootingPage extends StatelessWidget {
               ),
               onTap: () => navigateToVerifyCouncilPage(
                 context,
+                duringSetup: duringSetup,
                 issueType: IssueType.noBinCollectionsFound,
               ),
             ),
@@ -53,6 +61,7 @@ class TroubleshootingPage extends StatelessWidget {
               ),
               onTap: () => navigateToVerifyCouncilPage(
                 context,
+                duringSetup: duringSetup,
                 issueType: IssueType.incorrectOrMissingBins,
               ),
             ),
@@ -64,6 +73,7 @@ class TroubleshootingPage extends StatelessWidget {
               ),
               onTap: () => navigateToCouncilIssuePage(
                 context,
+                duringSetup: duringSetup,
                 title: "Bin Problems",
                 heading:
                     "Sorry to hear about your bins. $council handles collections, so they're the best people to contact.",
@@ -77,6 +87,7 @@ class TroubleshootingPage extends StatelessWidget {
               subtitle: const Text('Check what you can put in each bin.'),
               onTap: () => navigateToCouncilIssuePage(
                 context,
+                duringSetup: duringSetup,
                 title: "What Goes in Which Bin",
                 heading:
                     "$council decides what goes in each bin, and their website has the full list.",
@@ -90,6 +101,7 @@ class TroubleshootingPage extends StatelessWidget {
               subtitle: const Text("My problem isn't listed here."),
               onTap: () => navigateToReportIssuePage(
                 context,
+                duringSetup: duringSetup,
                 issueType: IssueType.somethingElse,
               ),
             ),

@@ -70,7 +70,11 @@ class NotFoundPage extends StatelessWidget {
                   const SizedBox(height: 10),
                 ] else if (showTroubleshootingLink) ...[
                   GestureDetector(
-                    onTap: () => navigateToTroubleshootingPage(context),
+                    onTap:
+                        () => navigateToTroubleshootingPage(
+                          context,
+                          duringSetup: true,
+                        ),
                     child: Text(
                       "Having trouble? Visit our Troubleshooting page.",
                       style: TextStyle(

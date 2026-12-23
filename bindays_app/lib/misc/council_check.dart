@@ -33,15 +33,20 @@ enum CouncilCheck {
 /// word is used instead.
 const _maxCouncilNameLength = 45;
 
-/// The council the user is troubleshooting: their selected address's council,
-/// or the one picked during setup if they haven't finished it.
-Collector? get troubleshootingCollector =>
-    globalStateNotifier.collector ?? setupState.collector;
+/// The council the user is troubleshooting: the one being set up if they came
+/// from setup, even if they already have a saved address. Otherwise, their
+/// selected address's council.
+Collector? troubleshootingCollector({bool duringSetup = false}) => duringSetup
+    ? setupState.collector
+    : globalStateNotifier.collector ?? setupState.collector;
 
 /// The council's full name, or "your council" if it isn't known or is too
 /// long. Pass [sentenceStart] to capitalise the fallback.
-String troubleshootingCouncilName({bool sentenceStart = false}) {
-  final name = troubleshootingCollector?.name;
+String troubleshootingCouncilName({
+  bool duringSetup = false,
+  bool sentenceStart = false,
+}) {
+  final name = troubleshootingCollector(duringSetup: duringSetup)?.name;
   if (name != null && name.length <= _maxCouncilNameLength) {
     return name;
   }
@@ -49,8 +54,8 @@ String troubleshootingCouncilName({bool sentenceStart = false}) {
 }
 
 /// Link text for the council's website, naming the council if it fits.
-String get troubleshootingWebsiteLinkText {
-  final name = troubleshootingCollector?.name;
+String troubleshootingWebsiteLinkText({bool duringSetup = false}) {
+  final name = troubleshootingCollector(duringSetup: duringSetup)?.name;
   if (name != null && name.length <= _maxCouncilNameLength) {
     return "Visit $name website";
   }

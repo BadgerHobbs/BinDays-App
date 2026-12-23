@@ -103,7 +103,7 @@ void main() {
       'Royal Borough of Windsor and Maidenhead',
     );
     expect(
-      troubleshootingWebsiteLinkText,
+      troubleshootingWebsiteLinkText(),
       'Visit Royal Borough of Windsor and Maidenhead website',
     );
   });
@@ -114,12 +114,12 @@ void main() {
     );
     expect(troubleshootingCouncilName(), 'your council');
     expect(troubleshootingCouncilName(sentenceStart: true), 'Your council');
-    expect(troubleshootingWebsiteLinkText, 'Visit council website');
+    expect(troubleshootingWebsiteLinkText(), 'Visit council website');
   });
 
   test('falls back to "your council" when no council is set', () {
     setupState.collector = null;
     expect(troubleshootingCouncilName(), 'your council');
-    expect(troubleshootingWebsiteLinkText, 'Visit council website');
+    expect(troubleshootingWebsiteLinkText(), 'Visit council website');
   });
 }

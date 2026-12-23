@@ -25,6 +25,9 @@ class CouncilIssuePage extends StatelessWidget {
   final String? reportButtonText;
   final CouncilCheck? councilCheck;
 
+  /// Whether the user came from setup, so the council is the one being set up.
+  final bool duringSetup;
+
   const CouncilIssuePage({
     super.key,
     required this.title,
@@ -33,11 +36,13 @@ class CouncilIssuePage extends StatelessWidget {
     this.reportIssueType,
     this.reportButtonText,
     this.councilCheck,
+    this.duringSetup = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final websiteUrl = troubleshootingCollector?.websiteUrl;
+    final collector = troubleshootingCollector(duringSetup: duringSetup);
+    final websiteUrl = collector?.websiteUrl;
     final reportIssueType = this.reportIssueType;
 
     final bodyStyle = TextStyle(
@@ -57,7 +62,9 @@ class CouncilIssuePage extends StatelessWidget {
             if (websiteUrl != null) ...[
               Center(
                 child: UrlLink(
-                  text: troubleshootingWebsiteLinkText,
+                  text: troubleshootingWebsiteLinkText(
+                    duringSetup: duringSetup,
+                  ),
                   url: websiteUrl.toString(),
                   fontSize: Theme.of(context).textTheme.bodyLarge?.fontSize,
                 ),
@@ -72,6 +79,7 @@ class CouncilIssuePage extends StatelessWidget {
                   context,
                   issueType: reportIssueType,
                   councilCheck: councilCheck,
+                  duringSetup: duringSetup,
                 ),
               ),
             ],
