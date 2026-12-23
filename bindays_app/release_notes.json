@@ -1,10 +1,10 @@
 [
     {
         "language": "en-GB",
-        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10. Reporting a problem is now quicker, with a single question about your council's website and help for missed bins and what goes in which bin. Also includes clearer wording during setup."
+        "text": "Newly added councils now show a preview message, so you know to check your bins and can easily tell us if anything's wrong. Fixes re-selecting your address not working after a council changes its website, and problem reports naming the wrong council when you add another address. Website and email links are also easier to tap."
     },
     {
         "language": "en-US",
-        "text": "Fixes BinDays not loading councils or bin days on some Android phones, including older and budget models such as the Samsung Galaxy A10. Reporting a problem is now quicker, with a single question about your council's website and help for missed bins and what goes in which bin. Also includes clearer wording during setup."
+        "text": "Newly added councils now show a preview message, so you know to check your bins and can easily tell us if anything's wrong. Fixes re-selecting your address not working after a council changes its website, and problem reports naming the wrong council when you add another address. Website and email links are also easier to tap."
     }
 ]
