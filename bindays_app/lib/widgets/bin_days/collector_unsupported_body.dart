@@ -81,12 +81,11 @@ class CollectorUnsupportedBody extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 25),
+          const SizedBox(height: 11),
           UrlLink(
             text: "Send feedback to contact@bindays.app",
             url: _getEmailUrl(context, collector.name),
           ),
-          const SizedBox(height: 15),
           PrimaryButton(
             text: "Visit Council Website",
             onPressed: () => launchUrlString(collector.websiteUrl.toString()),

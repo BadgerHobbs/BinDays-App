@@ -16,6 +16,8 @@ import 'package:bindays_app/widgets/bin_days/bin_days_found.dart';
 import 'package:bindays_app/widgets/bin_days/bin_days_not_found.dart';
 import 'package:bindays_app/widgets/bin_days/collector_outdated_body.dart';
 import 'package:bindays_app/widgets/bin_days/collector_unsupported_body.dart';
+import 'package:bindays_app/widgets/collector_preview/collector_preview_banner.dart';
+import 'package:bindays_app/extensions/collector_extension.dart';
 import 'package:bindays_app/extensions/date_time_extension.dart';
 
 /// A single swipeable page showing the bin days for one saved location, with
@@ -132,7 +134,15 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
     }
   }
 
+  /// Asks for a store review once it is due, but not while a saved council is
+  /// in preview, as the user has been told it may have mistakes.
   Future<void> _checkAndRequestReview() async {
+    if (globalStateNotifier.locations.any(
+      (location) => location.collector.isPreview,
+    )) {
+      return;
+    }
+
     final requestReviewAfter = SharedPreferencesManager.getRequestReviewAfter();
 
     if (requestReviewAfter?.isBefore(DateTime.now()) ?? false) {
@@ -183,14 +193,23 @@ class _LocationBinDaysViewState extends State<LocationBinDaysView> {
     final binDaysFound =
         binDays != null && binDays.isNotEmpty && lastRefresh != null;
 
-    return binDaysFound
-        ? BinDaysFound(
-          binDays: binDays,
-          lastRefresh: lastRefresh,
-          councilName: location.collector.name,
-          notices: globalStateNotifier.shownNotices(location),
-        )
-        : const BinDaysNotFound();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (location.collector.isPreview) ...[
+          CollectorPreviewBanner(location: location),
+          const SizedBox(height: 16),
+        ],
+        binDaysFound
+            ? BinDaysFound(
+              binDays: binDays,
+              lastRefresh: lastRefresh,
+              councilName: location.collector.name,
+              notices: globalStateNotifier.shownNotices(location),
+            )
+            : const BinDaysNotFound(),
+      ],
+    );
   }
 
   @override

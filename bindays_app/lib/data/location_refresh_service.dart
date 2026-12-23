@@ -46,6 +46,7 @@ class LocationRefreshService {
         location.id,
         binDays: result.binDays,
         notices: result.notices,
+        previewUntil: result.previewUntil,
         lastRefresh: DateTime.now(),
         status: LocationStatus.ok,
       );

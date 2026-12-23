@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 // Internal Imports
+import 'package:bindays_app/extensions/collector_extension.dart';
 import 'package:bindays_app/misc/council_check.dart';
 import 'package:bindays_app/misc/issue_type.dart';
 import 'package:bindays_app/misc/navigators.dart';
@@ -29,6 +30,7 @@ class VerifyCouncilPage extends StatelessWidget {
     final collector = troubleshootingCollector(duringSetup: duringSetup);
     final websiteUrl = collector?.websiteUrl;
     final council = troubleshootingCouncilName(duringSetup: duringSetup);
+    final isPreview = collector?.isPreview ?? false;
 
     // Each question is a plain yes/no, and [yesMeansSame] records whether
     // "yes" means the council's website shows the same as BinDays.
@@ -55,6 +57,19 @@ class VerifyCouncilPage extends StatelessWidget {
         sameMessage:
             "We show what's on their website, so your dates will appear once they add them.",
       ),
+      // Until residents have checked a council, a wrong bin name or colour is
+      // likely to be ours, so don't send them to the council.
+      IssueType.incorrectOrMissingBins when isPreview => (
+        question:
+            "Could you check $council's website? Does it show the same bins and dates as BinDays?",
+        yes: "Yes, the same",
+        no: "No, it's different",
+        yesMeansSame: true,
+        sameHeading:
+            "Thanks for checking. It's good to know BinDays matches $council's website.",
+        sameMessage:
+            "If a bin's name or colour doesn't look right, please let us know. If the dates are wrong, it's best to ask the council, as we get them from their website.",
+      ),
       IssueType.incorrectOrMissingBins || IssueType.somethingElse => (
         question:
             "Could you check $council's website? Does it show the same bins and dates as BinDays?",
@@ -71,25 +86,40 @@ class VerifyCouncilPage extends StatelessWidget {
     void showCouncilPage(
       String heading,
       String message,
-      CouncilCheck councilCheck,
-    ) => navigateToCouncilIssuePage(
+      CouncilCheck councilCheck, {
+      String title = "Contact Your Council",
+      String? reportButtonText,
+    }) => navigateToCouncilIssuePage(
       context,
       duringSetup: duringSetup,
-      title: "Contact Your Council",
+      title: title,
       heading: heading,
       message: message,
       reportIssueType: issueType,
+      reportButtonText: reportButtonText,
       councilCheck: councilCheck,
     );
 
-    void answer(bool same) => same
-        ? showCouncilPage(q.sameHeading, q.sameMessage, CouncilCheck.same)
-        : navigateToReportIssuePage(
-            context,
-            duringSetup: duringSetup,
-            issueType: issueType,
-            councilCheck: CouncilCheck.different,
-          );
+    void answer(bool same) {
+      if (!same) {
+        navigateToReportIssuePage(
+          context,
+          duringSetup: duringSetup,
+          issueType: issueType,
+          councilCheck: CouncilCheck.different,
+        );
+      } else if (isPreview && issueType == IssueType.incorrectOrMissingBins) {
+        showCouncilPage(
+          q.sameHeading,
+          q.sameMessage,
+          CouncilCheck.same,
+          title: "Thanks for Checking",
+          reportButtonText: "Report to BinDays",
+        );
+      } else {
+        showCouncilPage(q.sameHeading, q.sameMessage, CouncilCheck.same);
+      }
+    }
 
     final answers = [
       (q.yes, () => answer(q.yesMeansSame)),
@@ -118,7 +148,6 @@ class VerifyCouncilPage extends StatelessWidget {
               ),
             ),
             if (websiteUrl != null) ...[
-              const SizedBox(height: 16),
               Center(
                 child: UrlLink(
                   text: troubleshootingWebsiteLinkText(

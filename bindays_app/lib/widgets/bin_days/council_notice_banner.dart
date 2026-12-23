@@ -30,32 +30,35 @@ class CouncilNoticeBanner extends StatelessWidget {
         color: colorScheme.primary.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => navigateToCouncilNoticesPage(context),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Row(
-              spacing: 8,
-              children: [
-                Icon(
-                  Icons.campaign_outlined,
-                  color: colorScheme.primary,
-                  size: 20,
-                ),
-                Expanded(
-                  child: Text(
-                    CouncilNotices.bannerText(councilName, count),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: theme.textTheme.bodyMedium!.fontSize,
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: () => navigateToCouncilNoticesPage(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Icon(
+                    Icons.campaign_outlined,
+                    color: colorScheme.primary,
+                    size: 20,
+                  ),
+                  Expanded(
+                    child: Text(
+                      CouncilNotices.bannerText(councilName, count),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: theme.textTheme.bodyMedium!.fontSize,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
                   ),
-                ),
-                Icon(Icons.chevron_right, color: colorScheme.primary),
-              ],
+                  Icon(Icons.chevron_right, color: colorScheme.primary),
+                ],
+              ),
             ),
           ),
         ),

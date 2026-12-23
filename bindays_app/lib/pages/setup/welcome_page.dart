@@ -65,7 +65,6 @@ class WelcomePage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
               PrimaryButton(
                 text: "Get Started",
                 onPressed: () => navigateToHowItWorksPage(context),

@@ -67,7 +67,6 @@ class RequestCouncilPage extends StatelessWidget {
                 text: "Send feedback to contact@bindays.app",
                 url: _getEmailUrl(),
               ),
-              const SizedBox(height: 10),
               PrimaryButton(
                 text: "Request via Google Form",
                 onPressed:

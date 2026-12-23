@@ -19,6 +19,10 @@ class CouncilIssuePage extends StatelessWidget {
   /// The issue to report if the user still wants to contact BinDays, or null
   /// to hide the button.
   final IssueType? reportIssueType;
+
+  /// The report button's text, if it shouldn't suggest the council is the
+  /// better contact.
+  final String? reportButtonText;
   final CouncilCheck? councilCheck;
 
   /// Whether the user came from setup, so the council is the one being set up.
@@ -30,6 +34,7 @@ class CouncilIssuePage extends StatelessWidget {
     required this.heading,
     required this.message,
     this.reportIssueType,
+    this.reportButtonText,
     this.councilCheck,
     this.duringSetup = false,
   });
@@ -55,7 +60,6 @@ class CouncilIssuePage extends StatelessWidget {
             const SizedBox(height: 12),
             Text(message, style: bodyStyle),
             if (websiteUrl != null) ...[
-              const SizedBox(height: 16),
               Center(
                 child: UrlLink(
                   text: troubleshootingWebsiteLinkText(
@@ -70,7 +74,7 @@ class CouncilIssuePage extends StatelessWidget {
             if (reportIssueType != null) ...[
               const SizedBox(height: 16),
               SecondaryButton(
-                text: "Report to BinDays Anyway",
+                text: reportButtonText ?? "Report to BinDays Anyway",
                 onPressed: () => navigateToReportIssuePage(
                   context,
                   issueType: reportIssueType,

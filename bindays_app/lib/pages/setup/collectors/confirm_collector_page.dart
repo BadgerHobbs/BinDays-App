@@ -3,14 +3,20 @@ import 'package:flutter/material.dart';
 
 // Internal Imports
 import 'package:bindays_app/data/setup_state.dart';
+import 'package:bindays_app/extensions/collector_extension.dart';
 import 'package:bindays_app/misc/navigators.dart';
 import 'package:bindays_app/pages/safe_base_page.dart';
+import 'package:bindays_app/widgets/collector_preview/collector_preview_message.dart';
 import 'package:bindays_app/widgets/primary_button.dart';
 import 'package:bindays_app/widgets/scrollable_fill_column.dart';
 import 'package:bindays_app/widgets/secondary_button.dart';
 
 class ConfirmCollectorPage extends StatelessWidget {
-  const ConfirmCollectorPage({super.key});
+  /// Whether the user picked the council themselves, rather than it being
+  /// identified from their postcode.
+  final bool pickedFromList;
+
+  const ConfirmCollectorPage({super.key, this.pickedFromList = false});
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +44,20 @@ class ConfirmCollectorPage extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                "Your council was identified as ${collector.name}. If that's wrong, pick another.",
+                pickedFromList
+                    ? "You picked ${collector.name}. If that's wrong, pick another."
+                    : "Your council was identified as ${collector.name}. If that's wrong, pick another.",
                 style: TextStyle(
                   fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
+              if (collector.isPreview) ...[
+                const SizedBox(height: 25),
+                const CollectorPreviewMessage(),
+                const SizedBox(height: 16),
+              ],
             ],
           ),
           const Spacer(flex: 1),
@@ -57,7 +70,11 @@ class ConfirmCollectorPage extends StatelessWidget {
               const SizedBox(height: 10),
               SecondaryButton(
                 text: "Pick Another Council",
-                onPressed: () => navigateToSelectCollectorPage(context),
+                onPressed:
+                    () =>
+                        pickedFromList
+                            ? Navigator.of(context).pop()
+                            : navigateToSelectCollectorPage(context),
               ),
             ],
           ),
