@@ -21,10 +21,14 @@ class ReportIssuePage extends StatefulWidget {
   /// asked.
   final CouncilCheck? councilCheck;
 
+  /// Whether the user came from setup, so the council is the one being set up.
+  final bool duringSetup;
+
   const ReportIssuePage({
     super.key,
     required this.issueType,
     this.councilCheck,
+    this.duringSetup = false,
   });
 
   @override
@@ -49,10 +53,14 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
       subject += " (Android)";
     }
     final issue = widget.issueType.displayName;
-    final collector = troubleshootingCollector;
-    final address = globalStateNotifier.address?.toFormattedString();
-    final collectionsShown = globalStateNotifier.binDays?.length ?? 0;
-    final lastRefresh = globalStateNotifier.lastRefresh;
+    final collector = troubleshootingCollector(duringSetup: widget.duringSetup);
+    // A saved address has nothing to do with a problem setting up another.
+    final location = widget.duringSetup
+        ? null
+        : globalStateNotifier.selectedLocation;
+    final address = location?.address.toFormattedString();
+    final collectionsShown = location?.binDays?.length ?? 0;
+    final lastRefresh = location?.lastRefresh;
     final lastRefreshed = lastRefresh != null
         ? DateFormat("dd/MM/yyyy HH:mm").format(lastRefresh)
         : "Never";
@@ -105,7 +113,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                       controller: _descriptionController,
                       hintText: widget.issueType == IssueType.somethingElse
                           ? "Describe what's wrong."
-                          : "Describe what's wrong, and what ${troubleshootingCouncilName()}'s website shows.",
+                          : "Describe what's wrong, and what ${troubleshootingCouncilName(duringSetup: widget.duringSetup)}'s website shows.",
                       keyboardType: TextInputType.multiline,
                       textCapitalization: TextCapitalization.sentences,
                       textAlign: TextAlign.start,

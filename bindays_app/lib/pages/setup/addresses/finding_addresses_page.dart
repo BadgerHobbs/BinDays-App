@@ -12,6 +12,16 @@ class FindingAddressesPage extends StatelessWidget {
 
   Future<void> _getAddresses(BuildContext context) async {
     try {
+      // A saved address's council may be an outdated version, which would be
+      // rejected again if it was saved with the new address.
+      if (setupState.editingLocationId != null) {
+        final govUkId = setupState.collector!.govUkId;
+        final collectors = await binDaysClient.getCollectors();
+        setupState.collector = collectors.firstWhere(
+          (collector) => collector.govUkId == govUkId,
+        );
+      }
+
       setupState.addresses = await binDaysClient.getAddresses(
         setupState.collector!,
         setupState.postcode!,
