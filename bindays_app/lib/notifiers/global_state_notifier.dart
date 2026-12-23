@@ -11,6 +11,7 @@ import 'package:bindays_app/data/notifications_manager.dart';
 import 'package:bindays_app/data/models/bin_collection_notification.dart';
 import 'package:bindays_app/data/models/saved_location.dart';
 import 'package:bindays_app/data/shared_preferences_manager.dart';
+import 'package:bindays_app/extensions/collector_extension.dart';
 import 'package:bindays_app/extensions/date_time_extension.dart';
 
 /// Change notifier for global app state changes.
@@ -161,18 +162,24 @@ class GlobalStateNotifier extends ChangeNotifier {
   /// Apply the outcome of a refresh to a location in a single write.
   ///
   /// Updates whichever of [binDays], [notices], [lastRefresh] and [status] are
-  /// provided, then persists the locations list once. Does not reschedule
+  /// provided, then persists the locations list once. New [binDays] also
+  /// replace the collector's preview date with [previewUntil], where null means
+  /// it isn't in preview, so the API decides who sees it. Does not reschedule
   /// notifications; callers reschedule once via [rescheduleNotifications]
   /// after a batch of refreshes so notifications aren't rebuilt repeatedly.
   Future<void> applyRefreshResult(
     String id, {
     List<BinDay>? binDays,
     List<Notice>? notices,
+    DateTime? previewUntil,
     DateTime? lastRefresh,
     LocationStatus? status,
   }) async {
     _updateLocationInPlace(id, (location) {
-      if (binDays != null) location.binDays = binDays;
+      if (binDays != null) {
+        location.binDays = binDays;
+        location.collector = location.collector.withPreviewUntil(previewUntil);
+      }
       if (notices != null) location.notices = notices;
       if (lastRefresh != null) location.lastRefresh = lastRefresh;
       if (status != null) location.status = status;

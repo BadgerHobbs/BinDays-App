@@ -2,9 +2,11 @@
 import 'package:flutter/material.dart';
 
 // Internal Imports
+import 'package:bindays_app/data/models/saved_location.dart';
 import 'package:bindays_app/misc/council_check.dart';
 import 'package:bindays_app/misc/issue_type.dart';
 import 'package:bindays_app/pages/bin_days_page.dart';
+import 'package:bindays_app/pages/collector_preview_page.dart';
 import 'package:bindays_app/pages/council_issue_page.dart';
 import 'package:bindays_app/pages/council_notices_page.dart';
 import 'package:bindays_app/pages/report_issue_page.dart';
@@ -48,10 +50,11 @@ void navigateToFindingCollectorPage(BuildContext context) {
 void navigateToConfirmCollectorPage(
   BuildContext context, {
   bool pushReplacement = false,
+  bool pickedFromList = false,
 }) {
   _navigateToPage(
     context,
-    const ConfirmCollectorPage(),
+    ConfirmCollectorPage(pickedFromList: pickedFromList),
     pushReplacement: pushReplacement,
   );
 }
@@ -156,6 +159,7 @@ void navigateToCouncilIssuePage(
   required String heading,
   required String message,
   IssueType? reportIssueType,
+  String? reportButtonText,
   CouncilCheck? councilCheck,
 }) {
   _navigateToPage(
@@ -165,6 +169,7 @@ void navigateToCouncilIssuePage(
       heading: heading,
       message: message,
       reportIssueType: reportIssueType,
+      reportButtonText: reportButtonText,
       councilCheck: councilCheck,
     ),
   );
@@ -197,6 +202,14 @@ void navigateToReportIssuePage(
 /// is given.
 void navigateToCouncilNoticesPage(BuildContext context, {String? noticeKey}) {
   _navigateToPage(context, CouncilNoticesPage(noticeKey: noticeKey));
+}
+
+/// Navigate to CollectorPreviewPage for [location].
+void navigateToCollectorPreviewPage(
+  BuildContext context,
+  SavedLocation location,
+) {
+  _navigateToPage(context, CollectorPreviewPage(location: location));
 }
 
 /// Navigates to a specified page.

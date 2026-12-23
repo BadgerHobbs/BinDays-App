@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 // Internal Imports
 import 'package:bindays_app/client/bindays_client.dart';
 import 'package:bindays_app/data/setup_state.dart';
+import 'package:bindays_app/extensions/collector_extension.dart';
 import 'package:bindays_app/misc/navigators.dart';
 import 'package:bindays_app/widgets/primary_button.dart';
 import 'package:bindays_app/widgets/select_collector/select_collector_header.dart';
@@ -49,7 +50,13 @@ class _SelectCollectorPageState extends State<SelectCollectorPage> {
 
   void _onConfirmSelection() {
     setupState.collector = selectedCollector;
-    navigateToFindingAddressesPage(context);
+
+    // The confirm page explains what being in preview means.
+    if (selectedCollector!.isPreview) {
+      navigateToConfirmCollectorPage(context, pickedFromList: true);
+    } else {
+      navigateToFindingAddressesPage(context);
+    }
   }
 
   @override

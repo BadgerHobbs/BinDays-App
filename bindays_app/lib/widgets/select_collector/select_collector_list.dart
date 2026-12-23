@@ -2,6 +2,10 @@
 import 'package:flutter/material.dart';
 import 'package:bindays_client/models/collector.dart';
 
+// Internal Imports
+import 'package:bindays_app/extensions/collector_extension.dart';
+import 'package:bindays_app/widgets/collector_preview/collector_preview_colours.dart';
+
 class SelectCollectorList extends StatelessWidget {
   final List<Collector>? collectors;
   final Collector? selectedCollector;
@@ -54,6 +58,18 @@ class SelectCollectorList extends StatelessWidget {
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
+                trailing:
+                    collector.isPreview
+                        ? Text(
+                          "Preview",
+                          style: TextStyle(
+                            fontSize:
+                                Theme.of(context).textTheme.bodyMedium!.fontSize,
+                            fontWeight: FontWeight.bold,
+                            color: CollectorPreviewColours.foreground(context),
+                          ),
+                        )
+                        : null,
               );
             },
           ),

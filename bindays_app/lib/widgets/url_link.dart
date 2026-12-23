@@ -7,20 +7,41 @@ class UrlLink extends StatelessWidget {
   final String url;
   final double? fontSize;
 
-  const UrlLink({super.key, required this.text, required this.url, this.fontSize});
+  const UrlLink({
+    super.key,
+    required this.text,
+    required this.url,
+    this.fontSize,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => launchUrlString(url),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: fontSize ?? Theme.of(context).textTheme.bodyMedium!.fontSize,
-          decoration: TextDecoration.underline,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return Semantics(
+      link: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => launchUrlString(url),
+        // Taller than the text, so it is easy to tap.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize:
+                    fontSize ??
+                    Theme.of(context).textTheme.bodyMedium!.fontSize,
+                decoration: TextDecoration.underline,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
         ),
-        textAlign: TextAlign.center,
       ),
     );
   }

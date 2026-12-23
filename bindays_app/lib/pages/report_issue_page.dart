@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 // Internal Imports
 import 'package:bindays_app/data/setup_state.dart';
 import 'package:bindays_app/extensions/address_extension.dart';
+import 'package:bindays_app/extensions/collector_extension.dart';
 import 'package:bindays_app/misc/council_check.dart';
 import 'package:bindays_app/misc/issue_type.dart';
 import 'package:bindays_app/notifiers/global_notifiers.dart';
@@ -62,6 +63,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
         "Council website: ${widget.councilCheck?.displayName ?? "N/A"}\n"
         "Collector: ${collector?.name ?? "Not set"}\n"
         "Collector version: ${collector?.version ?? "Not set"}\n"
+        "Preview: ${collector?.isPreview ?? false ? "Yes" : "No"}\n"
         "Address: ${address ?? "Not set"}\n"
         // Without an address, the postcode from setup is the only clue to
         // where the user lives.
